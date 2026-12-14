@@ -1,29 +1,275 @@
-import { Link } from "react-router-dom";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { menu } from "../data/site.js";
 import { routes } from "../data/routes.js";
 import { content } from "../content/index.js";
 import { asset } from "../lib/assets.js";
+import { identifyRoute, normalizePath } from "../lib/routing.js";
+import "../styles/home-loft.css";
 
-function HomeIcon({ type }) {
+// Coordinates belong to the uncropped loft photo, in both languages.
+const spots = {
+  buy: { "--x": "28.8%", "--y": "52.6%" },
+  rent: { "--x": "66.3%", "--y": "74.1%" },
+  sell: { "--x": "46.5%", "--y": "65.4%" },
+};
+const actions = menu.filter(({ key }) => Object.hasOwn(spots, key));
+const fallbackMs = 420;
+const lightKey = "leaf.loft.light";
+const reducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// Keep the departure point for one trip in this document only. No router
+// state, storage or extra history entries are needed for the return.
+let returnSpot = null;
+
+// Where available, use the actual previous section, including after switching
+// categories, viewing a property, or going Back and Forward more than once.
+function sitePath({ pathname, hash }) {
+  if (hash.startsWith("#/")) return normalizePath(hash.slice(1).split("?")[0]);
+  return normalizePath(pathname.slice(import.meta.env.BASE_URL.length - 1));
+}
+
+function trackHomeEntry({ from }) {
+  if (!from?.url) return;
+  const path = sitePath(window.location);
+  if (path !== routes.home.el && path !== routes.home.en) return;
+  const { activePage } = identifyRoute(sitePath(new URL(from.url)));
+  returnSpot = Object.hasOwn(spots, activePage) ? activePage : null;
+}
+
+if (typeof window !== "undefined" && window.navigation) {
+  window.navigation.addEventListener("currententrychange", trackHomeEntry);
+  import.meta.hot?.dispose(() =>
+    window.navigation.removeEventListener("currententrychange", trackHomeEntry),
+  );
+}
+
+function Lighting({ lang, night, onChange }) {
+  const greek = lang === "el";
   return (
-    <svg
-      viewBox="0 0 24 24"
-      width="21"
-      height="21"
-      fill="currentColor"
-      aria-hidden="true"
+    <button type="button" className="leaf-loft-light" onClick={onChange}>
+      <svg
+        viewBox="0 0 24 24"
+        width="19"
+        height="19"
+        stroke="currentColor"
+        fill="none"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        {night ? (
+          <>
+            <circle cx="12" cy="12" r="4.3" />
+            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5" />
+          </>
+        ) : (
+          <path d="M21 13A9 9 0 1 1 11 3a7.1 7.1 0 0 0 10 10Z" />
+        )}
+      </svg>
+      {night ? (greek ? "Ημέρα" : "Day") : greek ? "Βράδυ" : "Evening"}
+    </button>
+  );
+}
+
+function Loft({ lang, t }) {
+  const navigate = useNavigate();
+  const photo = useRef(null);
+  const afterCommit = useRef(null);
+  const [night, setNight] = useState(null);
+  const [lightChanged, setLightChanged] = useState(false);
+  const [highlight, setHighlight] = useState(null);
+  const [fallbackTarget, setFallbackTarget] = useState(null);
+  const [returning, setReturning] = useState(null);
+
+  useLayoutEffect(() => {
+    const spot = returnSpot;
+    returnSpot = null;
+    if (spot && !reducedMotion()) setReturning(spot);
+    try {
+      setNight(sessionStorage.getItem(lightKey) === "evening");
+    } catch {
+      setNight(false);
+    }
+  }, []);
+
+  function toggleLight() {
+    setLightChanged(true);
+    setNight(!night);
+    try {
+      sessionStorage.setItem(lightKey, night ? "day" : "evening");
+    } catch {
+      // Private browsing may disable storage. The switch still works.
+    }
+  }
+
+  // BrowserRouter may commit on a later frame. Keep the old snapshot until
+  // React has replaced the loft, so the two snapshots are never identical.
+  useEffect(() => () => afterCommit.current?.(), []);
+
+  useEffect(() => {
+    if (!fallbackTarget) return;
+    const timer = window.setTimeout(() => {
+      returnSpot = fallbackTarget;
+      navigate(routes[fallbackTarget][lang]);
+    }, fallbackMs);
+    return () => window.clearTimeout(timer);
+  }, [fallbackTarget, lang, navigate]);
+
+  function crossfade(link, key) {
+    const root = document.documentElement;
+    const pin = link.querySelector("i").getBoundingClientRect();
+    root.style.setProperty(
+      "--leaf-focus",
+      `${pin.left + pin.width / 2}px ${pin.bottom}px`,
+    );
+    root.dataset.leafFlight = key;
+    function clear() {
+      root.removeAttribute("data-leaf-flight");
+      root.style.removeProperty("--leaf-focus");
+    }
+    function openPage() {
+      returnSpot = key;
+      navigate(routes[key][lang]);
+    }
+
+    try {
+      const transition = document.startViewTransition(() => {
+        if (!link.isConnected) return;
+        return new Promise((resolve) => {
+          // Don't block painting if navigation has been interrupted.
+          const guard = window.setTimeout(resolve, 750);
+          afterCommit.current = () => {
+            window.clearTimeout(guard);
+            resolve();
+          };
+          openPage();
+        });
+      });
+      transition.finished.then(clear, clear);
+    } catch {
+      clear();
+      openPage();
+    }
+  }
+
+  function enter(event, key) {
+    // Keep ordinary links for new tabs, keyboard shortcuts and reduced motion.
+    if (
+      event.defaultPrevented ||
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.altKey ||
+      event.shiftKey ||
+      reducedMotion()
+    )
+      return;
+    event.preventDefault();
+    if (document.documentElement.hasAttribute("data-leaf-flight")) return;
+    setReturning(null);
+    if (typeof document.startViewTransition === "function") {
+      crossfade(event.currentTarget, key);
+    } else {
+      setFallbackTarget(key);
+    }
+  }
+
+  function pan(event) {
+    if (event.pointerType !== "mouse" || fallbackTarget) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    photo.current.style.setProperty("--pan-x", (0.5 - x) * 1.6 + "%");
+    photo.current.style.setProperty("--pan-y", (0.5 - y) * 1.6 + "%");
+  }
+
+  function center() {
+    photo.current.style.removeProperty("--pan-x");
+    photo.current.style.removeProperty("--pan-y");
+  }
+
+  return (
+    <section
+      className="leaf-loft"
+      aria-labelledby="home-heading"
+      data-light={night ? "evening" : "day"}
+      data-light-changed={lightChanged || undefined}
+      data-entering={fallbackTarget || undefined}
+      data-returning={returning || undefined}
+      style={{
+        "--travel": fallbackMs + "ms",
+        ...spots[fallbackTarget || returning],
+      }}
+      onPointerMove={pan}
+      onPointerLeave={center}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setFallbackTarget(null);
+          setReturning(null);
+        }
+      }}
     >
-      {type === "buy" ? (
-        <path d="M12 3 3 10.5V21h6v-7h6v7h6V10.5Z" />
-      ) : type === "rent" ? (
-        <path d="M7 4a5 5 0 1 0 4.77 6.5H15V14h2v-3.5h2V15h2V7.5h-9.23A5 5 0 0 0 7 4Zm0 2.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5Z" />
-      ) : (
-        <path
-          fillRule="evenodd"
-          d="m2 12 7-8h12v16H9Zm12.4-3a1.4 1.4 0 1 0-2.8 0 1.4 1.4 0 0 0 2.8 0Z"
-        />
-      )}
-    </svg>
+      <h1 id="home-heading" className="leaf-visually-hidden">
+        {t.heading}
+      </h1>
+      <div className="leaf-loft-frame">
+        <div className="leaf-loft-room">
+          <div
+            className="leaf-loft-photo"
+            ref={photo}
+            aria-hidden="true"
+            onAnimationEnd={(event) => {
+              if (event.animationName === "leaf-pull-back") setReturning(null);
+            }}
+          >
+            <img
+              src={asset("assets/hero_image.webp")}
+              alt=""
+              width="1600"
+              height="893"
+              fetchPriority="high"
+            />
+            <div className="leaf-loft-dusk" />
+            <div className="leaf-loft-lights" />
+          </div>
+          <nav
+            className="leaf-loft-pins"
+            aria-label={t.navLabel}
+            style={spots[highlight]}
+          >
+            {actions.map(({ key, [lang]: label }) => (
+              <Link
+                key={key}
+                to={routes[key][lang]}
+                style={spots[key]}
+                data-spot={key}
+                onPointerEnter={(event) => {
+                  if (event.pointerType === "mouse") setHighlight(key);
+                }}
+                onFocus={() => setHighlight(key)}
+                onClick={(event) => enter(event, key)}
+              >
+                <span>
+                  {label} <span aria-hidden="true">→</span>
+                </span>
+                <i aria-hidden="true" />
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </div>
+      <div className="leaf-loft-caption">
+        <p>
+          {t.tagline.lead} <em>{t.tagline.accent}</em>
+        </p>
+        {night !== null && (
+          <Lighting lang={lang} night={night} onChange={toggleLight} />
+        )}
+      </div>
+    </section>
   );
 }
 
@@ -31,35 +277,7 @@ export function Home({ lang }) {
   const t = content[lang].home;
   return (
     <>
-      <section className="leaf-home-hero" aria-labelledby="home-heading">
-        <img
-          className="leaf-home-image"
-          src={asset(
-            "assets/hero_image.webp",
-          )}
-          alt=""
-          width="2048"
-          height="1143"
-          fetchPriority="high"
-        />
-        <div className="leaf-home-overlay" />
-        <nav className="leaf-home-actions" aria-label={t.navLabel}>
-          {menu
-            .filter((item) => ["buy", "rent", "sell"].includes(item.key))
-            .map((item) => (
-              <Link key={item.key} to={routes[item.key][lang]}>
-                <HomeIcon type={item.key} />
-                {item[lang]}
-              </Link>
-            ))}
-        </nav>
-        <div className="leaf-home-intro">
-          <h1 id="home-heading">{t.heading}</h1>
-          <p className="leaf-home-tagline">
-            {t.tagline.lead} <em>{t.tagline.accent}</em>
-          </p>
-        </div>
-      </section>
+      <Loft lang={lang} t={t} />
       <section className="leaf-home-about" aria-labelledby="home-about-heading">
         <div className="leaf-home-about-inner">
           <header className="leaf-home-about-heading">

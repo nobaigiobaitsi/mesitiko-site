@@ -1,7 +1,35 @@
-import { useId, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { useId, useLayoutEffect, useRef, useState } from "react";
+import { MenuLink } from "./MenuLink.jsx";
 import { menu } from "../data/site.js";
 import { routes } from "../data/routes.js";
+import { asset } from "../lib/assets.js";
+
+function HeaderBackdrop() {
+  const [evening, setEvening] = useState(false);
+  useLayoutEffect(() => {
+    try {
+      setEvening(sessionStorage.getItem("leaf.loft.light") === "evening");
+    } catch {
+      // Without session storage the default is daylight.
+    }
+  }, []);
+  return (
+    <div className="leaf-header-sky" data-evening={evening} aria-hidden="true">
+      <div className="leaf-loft-frame">
+        <div className="leaf-loft-room">
+          <img
+            alt=""
+            src={asset("assets/hero_image.webp")}
+            width="1600"
+            height="893"
+            fetchPriority="low"
+            decoding="async"
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export function Header({ lang, pageKey, activePage = pageKey }) {
   const paired = routes[pageKey] || routes.home;
@@ -16,7 +44,12 @@ export function Header({ lang, pageKey, activePage = pageKey }) {
     }
   }
   return (
-    <header className="site-header leaf-header" onKeyDown={handleKeyDown}>
+    <header
+      className="site-header leaf-header"
+      data-home={pageKey === "home"}
+      onKeyDown={handleKeyDown}
+    >
+      {pageKey !== "home" && <HeaderBackdrop />}
       <div className="leaf-topbar">
         <div className="leaf-topbar-inner">
           <p className="leaf-topbar-location">
@@ -31,7 +64,7 @@ export function Header({ lang, pageKey, activePage = pageKey }) {
             aria-label={el ? "Επιλέξτε μια γλώσσα" : "Choose a language"}
           >
             {["el", "en"].map((code) => (
-              <Link
+              <MenuLink
                 key={code}
                 to={paired[code]}
                 lang={code}
@@ -40,14 +73,18 @@ export function Header({ lang, pageKey, activePage = pageKey }) {
                 aria-current={code === lang ? "true" : undefined}
               >
                 {code === "el" ? "Ελληνικά" : "English"}
-              </Link>
+              </MenuLink>
             ))}
           </nav>
         </div>
       </div>
       <div className="leaf-header-row">
         <div className="leaf-header-inner">
-          <Link className="leaf-brand" to={routes.home[lang]} aria-label="LEAF">
+          <MenuLink
+            className="leaf-brand"
+            to={routes.home[lang]}
+            aria-label="LEAF"
+          >
             <span className="leaf-brand-word">
               LEAF
               <span className="logo-leaf-icon" aria-hidden="true" />
@@ -55,7 +92,7 @@ export function Header({ lang, pageKey, activePage = pageKey }) {
             <span className="leaf-brand-caption">
               PROPERTIES &amp; PARTNERS
             </span>
-          </Link>
+          </MenuLink>
           <button
             ref={toggle}
             type="button"
@@ -98,7 +135,7 @@ export function Header({ lang, pageKey, activePage = pageKey }) {
             <ul>
               {menu.map((item) => (
                 <li key={item.key}>
-                  <Link
+                  <MenuLink
                     to={routes[item.key][lang]}
                     className={
                       item.key === "contact" ? "leaf-header-contact" : undefined
@@ -110,7 +147,7 @@ export function Header({ lang, pageKey, activePage = pageKey }) {
                     {item.key === "contact" && (
                       <span aria-hidden="true">↗</span>
                     )}
-                  </Link>
+                  </MenuLink>
                 </li>
               ))}
             </ul>

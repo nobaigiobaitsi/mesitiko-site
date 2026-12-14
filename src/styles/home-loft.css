@@ -1,0 +1,711 @@
+/* The inner pages show the top of the same photograph, clipped to the
+   header height. Keep the full header in normal flow above their content. */
+.leaf-app-shell {
+  --leaf-loft-height: max(580px, 60vw);
+}
+@supports (height: 100svh) {
+  .leaf-app-shell {
+    --leaf-loft-height: clamp(max(570px, 48vw), 100svh, max(600px, 66vw));
+  }
+}
+.leaf-app-shell > .leaf-header {
+  background: #0e261c;
+  color: #fffdf6;
+}
+.leaf-app-shell > .leaf-header[data-home="true"] {
+  position: absolute;
+  inset: 0 0 auto;
+  background: transparent;
+}
+.leaf-header-sky {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.leaf-header-sky .leaf-loft-frame {
+  height: var(--leaf-loft-height);
+}
+.leaf-header-sky img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.leaf-header-sky[data-evening="true"] .leaf-loft-room {
+  background: linear-gradient(175deg, #172f5b, #456694 22%, #9a6b45 40%);
+}
+.leaf-header-sky[data-evening="true"] img {
+  mix-blend-mode: multiply;
+}
+.leaf-header[data-home] .leaf-topbar {
+  background: #10291f69;
+}
+.leaf-header[data-home] .leaf-topbar-location,
+.leaf-header[data-home] .leaf-language-nav a:not(.is-current),
+.leaf-header[data-home] .leaf-brand {
+  color: #fffdf6;
+}
+.leaf-header[data-home] .logo-leaf-icon {
+  filter: brightness(0) invert(89%) sepia(16%) saturate(575%) hue-rotate(43deg);
+}
+.leaf-header[data-home] .leaf-header-row {
+  border-color: #ffffff52;
+  box-shadow: none;
+}
+.leaf-header[data-home] .leaf-menu-toggle {
+  color: #fff;
+  background: #122a215e;
+  border: 1px solid #ffffff85;
+  border-radius: 50%;
+}
+@media (min-width: 901px) {
+  .leaf-header[data-home] .leaf-header-nav a {
+    font-weight: 500;
+    font-size: clamp(13px, 1.12vw, 16px);
+    text-transform: none;
+    letter-spacing: 0;
+    color: #fffdf6;
+    text-shadow: 0 1px 5px #0e201a75;
+  }
+  .leaf-header[data-home] .leaf-header-nav a::after {
+    background: #e4d7ae;
+  }
+  .leaf-header[data-home] .leaf-header-nav .leaf-header-contact {
+    padding: 10px 18px;
+    background: #132c2261;
+    border-color: #ffffff96;
+    border-radius: 40px;
+    transition:
+      color 0.25s,
+      background 0.25s;
+  }
+  .leaf-header[data-home] .leaf-header-contact > span {
+    color: inherit;
+  }
+  .leaf-header[data-home]
+    .leaf-header-nav
+    .leaf-header-contact:is(:hover, :focus-visible, [aria-current="page"]) {
+    background: #fffdf6;
+    color: #143427;
+    text-shadow: none;
+  }
+}
+@media (max-width: 900px) {
+  .leaf-header[data-home] .leaf-header-nav {
+    background: #10291ff5;
+    backdrop-filter: blur(18px);
+    box-shadow: 0 16px 30px #0e201836;
+    border-color: #ffffff38;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .leaf-header[data-home] .leaf-header-nav.is-open {
+      animation: leaf-menu-open 0.22s ease-out;
+    }
+  }
+  .leaf-header[data-home] .leaf-header-nav a {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 500;
+    font-size: 15px;
+    color: #fffdf6;
+  }
+  .leaf-header[data-home] .leaf-header-nav .leaf-header-contact {
+    background: #ffffff0d;
+    border: 1px solid #ffffff96;
+    border-radius: 40px;
+    justify-content: center;
+  }
+  .leaf-header[data-home] .leaf-header-contact > span {
+    color: inherit;
+  }
+  .leaf-header[data-home]
+    .leaf-header-nav
+    a:is([aria-current="page"], :hover, :focus-visible) {
+    color: #ebd8a4;
+    background: #ffffff10;
+  }
+}
+@keyframes leaf-menu-open {
+  from {
+    opacity: 0;
+    transform: translateY(-7px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.leaf-loft {
+  --ease: cubic-bezier(0.22, 0.72, 0.23, 1);
+  --inset: clamp(32px, 5vw, 100px);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: var(--leaf-loft-height);
+  background: #0e261c;
+  color: #fffdf6;
+}
+.leaf-loft-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  container-type: size;
+}
+/* The photo and the pins share a 1600 × 893 canvas. Extra space allows a small pan. */
+.leaf-loft-room {
+  position: relative;
+  width: 100%;
+  width: max(104%, 186.34cqh);
+  aspect-ratio: 1600 / 893;
+}
+.leaf-loft-photo,
+.leaf-loft-photo img,
+.leaf-loft-dusk,
+.leaf-loft-lights,
+.leaf-loft-pins {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.leaf-loft-photo {
+  isolation: isolate;
+  transform: translate3d(var(--pan-x, 0), var(--pan-y, 0), 0);
+  transition: transform 0.6s var(--ease);
+}
+.leaf-loft-frame::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      #06150fdb,
+      #0b1c159c 13%,
+      #0c231920 32%,
+      transparent 52%,
+      #0b211932 66%,
+      #071d17c4
+    ),
+    radial-gradient(ellipse 66% 55% at 0% 100%, #092119e8, transparent);
+}
+
+/* Tint the glass separately from the warm interior, using the same single image. */
+.leaf-loft-dusk,
+.leaf-loft-lights {
+  opacity: 0;
+}
+.leaf-loft[data-light-changed] .leaf-loft-dusk,
+.leaf-loft[data-light-changed] .leaf-loft-lights {
+  transition: opacity 0.86s ease-in-out;
+}
+.leaf-loft-dusk {
+  mix-blend-mode: multiply;
+  background:
+    radial-gradient(
+      ellipse 27% 37% at 42% 60%,
+      #ffe8b5,
+      #ecab678e 43%,
+      transparent 67%
+    ),
+    radial-gradient(
+      ellipse 33% 44% at 66% 80%,
+      #ffc587ca,
+      #eda86857 46%,
+      transparent 77%
+    ),
+    radial-gradient(ellipse 18% 21% at 19% 23%, #ebaa68b8, transparent 90%),
+    radial-gradient(ellipse 21% 31% at 93% 87%, #ffb86991, transparent 80%),
+    linear-gradient(
+      180deg,
+      #283861,
+      #876349 28%,
+      #563a38 46%,
+      #2d3858 66%,
+      #85583f 92%
+    );
+}
+.leaf-loft-dusk::before,
+.leaf-loft-dusk::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.leaf-loft-dusk::before {
+  background: linear-gradient(176deg, #152c60, #40649e 17%, #d49477 37%);
+  clip-path: polygon(20% 0, 95% 0, 35% 31%, 29% 19%);
+}
+.leaf-loft-dusk::after {
+  background: linear-gradient(#172d54 29%, #34487d 49%, #97737a 66%);
+  clip-path: polygon(
+    46.6% 0,
+    46.6% 51.3%,
+    50.9% 51.1%,
+    50.9% 62%,
+    46.6% 62%,
+    46.6% 0,
+    56.9% 0,
+    56.9% 49.3%,
+    63.5% 48.8%,
+    63.5% 62.7%,
+    56.9% 62.7%,
+    56.9% 0,
+    71.3% 0,
+    71.3% 47.6%,
+    82.3% 46.5%,
+    82.3% 63%,
+    71.3% 63%,
+    71.3% 0,
+    95.3% 0,
+    95.3% 37%,
+    100% 28%,
+    100% 67%,
+    95.3% 67%,
+    95.3% 0
+  );
+}
+.leaf-loft-lights {
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 14% 17% at 41.7% 54%, #ffb54929, transparent 79%),
+    radial-gradient(ellipse 19% 12% at 68% 83%, #ffab411c, transparent 70%),
+    radial-gradient(ellipse 4% 12% at 34.3% 67%, #ffbc5930, transparent 80%),
+    radial-gradient(ellipse 12% 9% at 31% 38%, #e8924533, transparent 90%);
+}
+.leaf-loft-lights::before,
+.leaf-loft-lights::after {
+  content: "";
+  position: absolute;
+  transform-origin: 0 50%;
+  height: 0.17%;
+  background: #ffdc93;
+  box-shadow:
+    0 0 4px 1px #ffae46,
+    0 2px 14px 4px #ff922b88;
+}
+.leaf-loft-lights::before {
+  left: 38.9%;
+  top: 46.3%;
+  width: 14.4%;
+  transform: rotate(8.1deg);
+}
+.leaf-loft-lights::after {
+  left: 0;
+  top: 38.2%;
+  width: 23.1%;
+  transform: rotate(6deg);
+}
+.leaf-loft[data-light="evening"] .leaf-loft-dusk,
+.leaf-loft[data-light="evening"] .leaf-loft-lights {
+  opacity: 1;
+}
+
+.leaf-loft-pins {
+  pointer-events: none;
+  z-index: 2;
+}
+.leaf-loft-pins::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 29% 42% at var(--x) var(--y),
+    #ffeab722,
+    transparent 46%,
+    #05181042
+  );
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.leaf-loft-pins:has(a:focus-visible)::before {
+  opacity: 1;
+}
+@media (hover: hover) {
+  .leaf-loft-pins:has(a:hover)::before {
+    opacity: 1;
+  }
+}
+.leaf-loft-pins a {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  transform: translate(-50%, calc(-100% + 13px));
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  text-decoration: none;
+  white-space: nowrap;
+  color: inherit;
+  pointer-events: auto;
+  padding-bottom: 13px;
+  -webkit-tap-highlight-color: transparent;
+}
+.leaf-loft-pins a > span,
+.leaf-loft-light {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: clamp(15px, 1.2vw, 19px);
+  line-height: 1.2;
+  font-weight: 500;
+  min-height: 44px;
+  padding: 0.8em 1.22em;
+  border-radius: 99px;
+  color: #fffef9;
+  border: 1px solid #fffdf594;
+  background: #132c22df;
+  box-shadow: 0 4px 22px #14261d32;
+  backdrop-filter: blur(12px);
+  transition:
+    color 0.25s,
+    background 0.25s,
+    transform 0.35s var(--ease);
+}
+.leaf-loft-pins a > span > span {
+  font-size: 1.16em;
+  line-height: 1;
+  transition: transform 0.35s var(--ease);
+}
+.leaf-loft-pins i {
+  position: relative;
+  height: clamp(22px, 3vw, 52px);
+  width: 1px;
+  background: #fffdf6ed;
+  box-shadow: 0 1px 6px #1a251869;
+}
+.leaf-loft-pins i::before,
+.leaf-loft-pins i::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  transition:
+    transform 0.4s var(--ease),
+    box-shadow 0.4s;
+}
+.leaf-loft-pins i::before {
+  width: 26px;
+  height: 26px;
+  border: 1px solid #fffffff0;
+  background: #ffffff36;
+  backdrop-filter: blur(2px);
+  box-shadow: 0 1px 12px #06120d70;
+}
+.leaf-loft-pins i::after {
+  width: 10px;
+  height: 10px;
+  background: #fffdf6;
+  box-shadow: 0 0 6px #182b2299;
+}
+.leaf-loft-pins a:is(:hover, :focus-visible) > span,
+.leaf-loft-light:is(:hover, :focus-visible) {
+  color: #143528;
+  background: #fffdf6;
+  transform: translateY(-3px);
+}
+.leaf-loft-pins a:is(:hover, :focus-visible) > span > span {
+  transform: translate(2px, -2px);
+}
+.leaf-loft-pins a:is(:hover, :focus-visible) i::before {
+  transform: translate(-50%, -50%) scale(1.3);
+  box-shadow:
+    0 0 0 6px #ffffff30,
+    0 0 30px #fff3cc90;
+}
+.leaf-loft :focus-visible,
+.leaf-header[data-home] :focus-visible {
+  outline: 3px solid #ead085;
+  outline-offset: 4px;
+}
+.leaf-loft-caption {
+  position: absolute;
+  z-index: 3;
+  left: var(--inset);
+  right: var(--inset);
+  bottom: 7%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+  pointer-events: none;
+}
+.leaf-loft-caption p {
+  margin: 0;
+  color: #fffdf7;
+  font:
+    400 clamp(44px, 5.3vw, 106px)/1.04 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.03em;
+  text-shadow: 0 3px 25px #0e2018a3;
+}
+.leaf-loft-caption em {
+  display: block;
+  color: #ebd8a4;
+}
+.leaf-loft-light {
+  pointer-events: auto;
+  background: #10271db8;
+  font-size: clamp(14px, 1vw, 17px);
+  gap: 9px;
+}
+/* Keep the header in place when changing pages from the top of the site.
+   At the footer the whole viewport dissolves, avoiding a long scroll back. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-leaf-menu="header"] .leaf-header,
+  :root[data-leaf-flight] .leaf-header {
+    view-transition-name: leaf-site-header;
+  }
+  :root[data-leaf-menu]::view-transition-group(*) {
+    animation: none;
+  }
+  :root[data-leaf-menu]::view-transition-old(root) {
+    z-index: 1;
+    mix-blend-mode: normal;
+    animation: leaf-dissolve 300ms cubic-bezier(0.44, 0, 0.32, 1) both;
+  }
+  :root[data-leaf-menu]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: leaf-page-in 420ms cubic-bezier(0.2, 0.72, 0.24, 1) both;
+  }
+  :root[data-leaf-menu]:has(.leaf-loft[data-returning])::view-transition-new(
+      root
+    ) {
+    animation: none;
+  }
+  :root[data-leaf-menu]::view-transition-old(leaf-site-header),
+  :root[data-leaf-flight]::view-transition-old(leaf-site-header) {
+    animation: leaf-dissolve 240ms ease-in-out both;
+  }
+  :root[data-leaf-menu]::view-transition-new(leaf-site-header),
+  :root[data-leaf-flight]::view-transition-new(leaf-site-header) {
+    animation: leaf-dissolve 240ms ease-in-out reverse both;
+  }
+}
+@keyframes leaf-page-in {
+  from {
+    transform: translateY(10px) scale(1.035);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Only a click on one of the three pins creates this transition. The incoming
+   page is opaque underneath the loft, including during the last few frames. */
+@media (prefers-reduced-motion: no-preference) {
+  :root[data-leaf-flight] .leaf-loft-pins {
+    view-transition-name: leaf-loft-markers;
+  }
+  :root[data-leaf-flight] .leaf-loft-caption {
+    view-transition-name: leaf-loft-caption;
+  }
+  :root[data-leaf-flight] .leaf-home-about {
+    view-transition-name: leaf-loft-about;
+  }
+  :root[data-leaf-flight]::view-transition-group(*) {
+    animation: none;
+  }
+  :root[data-leaf-flight]::view-transition-old(root) {
+    z-index: 1;
+    mix-blend-mode: normal;
+    transform-origin: var(--leaf-focus);
+    animation:
+      leaf-move-in 520ms cubic-bezier(0.27, 0.07, 0.22, 1) both,
+      leaf-dissolve 360ms 140ms cubic-bezier(0.45, 0, 0.39, 1) both;
+  }
+  :root[data-leaf-flight]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: none;
+  }
+  :root[data-leaf-flight]::view-transition-old(leaf-loft-about),
+  :root[data-leaf-flight]::view-transition-old(leaf-loft-markers),
+  :root[data-leaf-flight]::view-transition-old(leaf-loft-caption) {
+    animation: leaf-dissolve 180ms ease-out both;
+  }
+}
+@keyframes leaf-move-in {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.32);
+  }
+}
+@keyframes leaf-dissolve {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Anchor the return in photo coordinates, even after an orientation change.
+   The controls stay at their final hit positions while the camera pulls back. */
+@media (prefers-reduced-motion: no-preference) {
+  .leaf-loft[data-returning] .leaf-loft-photo {
+    transform-origin: var(--x) var(--y);
+    animation: leaf-pull-back 680ms cubic-bezier(0.17, 0.56, 0.27, 1) backwards;
+  }
+  .leaf-loft[data-returning] .leaf-loft-caption {
+    animation: leaf-dissolve 360ms 110ms ease-in-out reverse backwards;
+  }
+  .leaf-loft[data-returning] .leaf-loft-pins a {
+    animation: leaf-dissolve 280ms 200ms ease-in-out reverse backwards;
+  }
+  .leaf-loft[data-returning="buy"] a[data-spot="buy"],
+  .leaf-loft[data-returning="rent"] a[data-spot="rent"],
+  .leaf-loft[data-returning="sell"] a[data-spot="sell"] {
+    animation-delay: 80ms;
+  }
+}
+@keyframes leaf-pull-back {
+  from {
+    transform: translate3d(
+        calc((50% - var(--x)) * 0.28),
+        calc((50% - var(--y)) * 0.28),
+        0
+      )
+      scale(1.44);
+    opacity: 0.65;
+  }
+  to {
+    transform: translate3d(var(--pan-x, 0), var(--pan-y, 0), 0);
+    opacity: 1;
+  }
+}
+
+/* A shorter, local camera move on browsers without page snapshots. */
+.leaf-loft-pins,
+.leaf-loft-caption {
+  transition: opacity 0.18s;
+}
+.leaf-loft[data-entering] .leaf-loft-photo {
+  transform-origin: var(--x) var(--y);
+  transform: translate3d(
+      calc((50% - var(--x)) * 0.21),
+      calc((50% - var(--y)) * 0.21),
+      0
+    )
+    scale(1.28);
+  transition: transform var(--travel) cubic-bezier(0.3, 0.05, 0.22, 1);
+}
+.leaf-loft[data-entering] .leaf-loft-pins,
+.leaf-loft[data-entering] .leaf-loft-caption {
+  opacity: 0;
+}
+.leaf-loft[data-entering] .leaf-loft-pins a,
+.leaf-loft[data-entering] .leaf-loft-light {
+  pointer-events: none;
+}
+@media (max-width: 900px) {
+  .leaf-loft-pins a > span {
+    padding: 0.75em 1em;
+    gap: 8px;
+  }
+  .leaf-loft-frame::after {
+    background: linear-gradient(
+      180deg,
+      #06150ff2,
+      #0b1c15a8 17%,
+      #0c231920 35%,
+      transparent 53%,
+      #0b211930 66%,
+      #071d17eb
+    );
+  }
+}
+@media (max-width: 620px) {
+  .leaf-app-shell {
+    --leaf-loft-height: calc(232px + clamp(348px, 103vw, 475px));
+  }
+  .leaf-loft {
+    --inset: clamp(16px, 5vw, 28px);
+  }
+  .leaf-header-sky .leaf-loft-frame {
+    height: calc(var(--leaf-loft-height) - 232px);
+  }
+  .leaf-loft-frame {
+    inset: 78px 0 154px;
+  }
+  .leaf-loft-frame::after {
+    background: linear-gradient(
+      180deg,
+      #0e261c,
+      #0e261c49 22%,
+      transparent 40%,
+      #0e261c15 68%,
+      #0e261c
+    );
+  }
+  .leaf-loft-room {
+    left: 3%;
+  }
+  .leaf-loft-pins a {
+    left: clamp(calc(50% - 53cqw + 56px), var(--x), calc(50% + 47cqw - 63px));
+  }
+  .leaf-loft-pins a > span {
+    font-size: 14px;
+    gap: 5px;
+    padding: 10px 12px;
+  }
+  .leaf-loft-pins [data-spot="buy"] i {
+    height: 34px;
+  }
+  .leaf-loft-pins [data-spot="rent"] i {
+    height: 18px;
+  }
+  .leaf-loft-caption {
+    bottom: 42px;
+  }
+  .leaf-loft-caption p {
+    font-size: clamp(30px, 8.5vw, 46px);
+  }
+  .leaf-loft-caption:lang(en) p {
+    font-size: min(7.7vw, 44px);
+  }
+  .leaf-loft-light {
+    font-size: 13px;
+    padding: 10px 13px;
+    gap: 6px;
+  }
+}
+@media (max-width: 370px) {
+  .leaf-loft-pins a > span {
+    font-size: 13px;
+    padding: 10px 12px;
+  }
+  .leaf-loft-pins a > span > span {
+    display: none;
+  }
+  .leaf-loft-light {
+    font-size: 12px;
+    padding: 9px;
+    gap: 5px;
+  }
+  .leaf-loft-caption p {
+    font-size: 8.2vw;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaf-loft .leaf-loft-photo {
+    transform: none;
+  }
+  .leaf-loft *,
+  .leaf-loft *::before,
+  .leaf-loft *::after {
+    transition: none;
+  }
+}

@@ -24,7 +24,7 @@ export const menu = [
   { key: "home", el: "Αρχική", en: "Home" },
   { key: "buy", el: "Αγορά", en: "Buy" },
   { key: "rent", el: "Ενοικίαση", en: "Rent" },
-  { key: "sell", el: "Πώληση", en: "Sale" },
+  { key: "sell", el: "Πώληση", en: "Sell" },
   { key: "services", el: "Υπηρεσίες", en: "Services" },
   { key: "news", el: "Νέα", en: "News" },
   { key: "contact", el: "Επικοινωνία", en: "Contact" },

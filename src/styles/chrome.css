@@ -55,8 +55,7 @@
   padding-inline: 7px;
   opacity: 0.45;
 }
-.leaf-location-dot,
-.leaf-footer-location > span {
+.leaf-location-dot {
   flex: 0 0 auto;
   width: 5px;
   height: 5px;
@@ -207,410 +206,6 @@
   cursor: pointer;
 }
 
-/* Footer */
-.leaf-footer {
-  position: relative;
-  background: #1a3027;
-  border-top: 3px solid #a8bd96;
-  color: #f4f5ee;
-  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-}
-.leaf-footer-inner {
-  padding-top: 60px;
-  padding-bottom: 24px;
-}
-.leaf-footer-grid {
-  display: grid;
-  grid-template-columns: 0.9fr 1fr 1.15fr 1.4fr;
-  gap: 32px;
-  padding-bottom: 48px;
-}
-.leaf-footer-grid > div {
-  min-width: 0;
-}
-.leaf-footer .leaf-brand {
-  color: #f0f2e9;
-}
-.leaf-brand-footer .leaf-brand-word {
-  font-size: 32px;
-  letter-spacing: 6px;
-}
-.leaf-brand-footer .leaf-brand-caption {
-  font-size: 7px;
-  letter-spacing: 1.65px;
-  color: #b4c6ad;
-}
-.leaf-brand-footer .logo-leaf-icon {
-  filter: brightness(0) invert(1);
-  opacity: 0.65;
-}
-.leaf-footer-description {
-  margin: 24px 0 20px;
-  color: #e2e8dc;
-  white-space: pre-line;
-  font-size: 16px;
-  font-weight: 400;
-  line-height: 1.9;
-}
-.leaf-footer-location {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  margin: 0;
-  color: #b2c3ab;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 1.65px;
-  line-height: 1.5;
-}
-.leaf-footer h3.leaf-footer-heading {
-  margin: 3px 0 23px;
-  color: #b7cba8;
-  font-family: inherit;
-  font-size: 11px;
-  font-weight: 650;
-  line-height: 1.8;
-  text-transform: uppercase;
-  letter-spacing: 1.7px;
-}
-.leaf-footer a {
-  text-decoration: none;
-}
-.leaf-footer-navigation ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px 20px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.leaf-footer-navigation li {
-  margin: 0;
-  padding: 0;
-  min-width: 0;
-}
-.leaf-footer-navigation a {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 34px;
-  width: fit-content;
-  color: #e5ebe0;
-  font-size: 14px;
-  line-height: 1.7;
-  transition: color 0.2s;
-}
-.leaf-footer-navigation a:hover,
-.leaf-footer-navigation a:focus-visible {
-  color: #cce0b6;
-}
-.leaf-footer-link-arrow {
-  color: #9fb58b;
-  opacity: 0.7;
-  font-size: 13px;
-  line-height: 1;
-  transition:
-    opacity 0.2s,
-    transform 0.2s;
-}
-.leaf-footer-navigation a:hover .leaf-footer-link-arrow {
-  opacity: 1;
-  transform: translate(2px, -2px);
-}
-.leaf-footer-contact {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-height: 46px;
-  color: #f0f4ea;
-}
-.leaf-footer-contact + .leaf-footer-contact {
-  margin-top: 14px;
-}
-.leaf-footer-contact:hover,
-.leaf-footer-contact:focus-visible {
-  color: #d5e7bf;
-}
-.leaf-footer-contact-icon {
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  width: 36px;
-  height: 36px;
-  color: #c4d4b6;
-  border: 1px solid #b2c6a129;
-  border-radius: 10px;
-  background: #ffffff04;
-}
-.leaf-footer-contact-copy {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  gap: 3px;
-  font-size: 13px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-.leaf-footer-contact-label {
-  color: #acbea3;
-  font-size: 9px;
-  letter-spacing: 1.4px;
-  text-transform: uppercase;
-}
-.leaf-footer-newsletter-intro {
-  margin: 0 0 17px;
-  color: #d0dbca;
-  font-size: 13px;
-  line-height: 1.8;
-}
-.leaf-newsletter {
-  margin: 0;
-  min-width: 0;
-}
-.leaf-newsletter > label:not(.leaf-newsletter-consent) {
-  display: block;
-  margin: 0 0 7px;
-  color: #c5d3bd;
-  font-family: inherit;
-  font-size: 11px;
-  line-height: 1.5;
-}
-.leaf-newsletter-field {
-  display: flex;
-  align-items: center;
-  min-width: 0;
-  border: 1px solid #a8c09760;
-  border-radius: 9px;
-  background: #ffffff06;
-  transition: border-color 0.2s;
-}
-.leaf-newsletter-field:focus-within {
-  border-color: #d7c18a;
-  box-shadow: 0 0 0 3px #d7c18a14;
-}
-.leaf-newsletter-field input {
-  flex: 1;
-  min-width: 0;
-  width: 100%;
-  height: 50px;
-  padding: 12px 8px 12px 13px;
-  margin: 0;
-  border: 0;
-  border-radius: 8px;
-  background: transparent;
-  color: #f2f5ec;
-  font: inherit;
-  font-size: 16px;
-  line-height: 1.5;
-}
-.leaf-newsletter-field input::placeholder {
-  color: #a2b59b;
-  opacity: 0.85;
-}
-.leaf-newsletter-field input:focus-visible {
-  outline-offset: -4px;
-}
-.leaf-newsletter .leaf-newsletter-submit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  flex: 0 0 auto;
-  min-height: 42px;
-  margin: 4px;
-  padding: 9px 12px;
-  border: 0;
-  border-radius: 6px;
-  background: #d7c18a;
-  color: #1a3027;
-  font: inherit;
-  font-size: 12px;
-  font-weight: 650;
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background 0.2s;
-}
-.leaf-newsletter .leaf-newsletter-submit:hover:not(:disabled) {
-  background: #e6d4a7;
-}
-.leaf-newsletter .leaf-newsletter-submit:disabled {
-  cursor: wait;
-  opacity: 0.6;
-}
-.leaf-newsletter > .leaf-newsletter-consent {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin: 14px 0 0;
-  color: #d0dbca;
-  font-size: 12px;
-  line-height: 1.7;
-  cursor: pointer;
-}
-.leaf-newsletter-consent input {
-  flex: 0 0 auto;
-  width: 16px;
-  height: 16px;
-  margin: 3px 0 0;
-  accent-color: #d7c18a;
-  cursor: pointer;
-}
-.leaf-newsletter a,
-.leaf-newsletter-security button {
-  color: #e2cd97;
-  text-decoration: underline;
-  text-decoration-color: #e2cd9759;
-  text-underline-offset: 3px;
-}
-.leaf-newsletter a:hover {
-  color: #f4e5c1;
-}
-.leaf-newsletter-note {
-  margin: 8px 0 0;
-  color: #b6c6af;
-  font-size: 11px;
-  line-height: 1.7;
-}
-.leaf-newsletter-captcha {
-  margin-top: 10px;
-}
-.leaf-newsletter-captcha:empty {
-  display: none;
-}
-.leaf-newsletter-security {
-  margin-top: 6px;
-  color: #b6c6af;
-  font-size: 10px;
-  line-height: 1.6;
-}
-.leaf-newsletter-security p {
-  margin: 0;
-}
-.leaf-newsletter-security button {
-  min-height: 32px;
-  padding: 3px 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: 12px;
-}
-.leaf-newsletter-status:empty {
-  display: none;
-}
-.leaf-newsletter-status p {
-  padding: 10px 12px;
-  border: 1px solid #bdcfa940;
-  border-radius: 6px;
-  background: #bdcfa90a;
-  color: #e1ebd9;
-  margin: 10px 0 0;
-  font-size: 12px;
-  line-height: 1.7;
-}
-.leaf-newsletter-status[data-status="error"] p {
-  border-color: #e5ab9359;
-  background: #e5ab930a;
-  color: #f2c6b4;
-}
-.leaf-newsletter-details {
-  margin-top: 12px;
-  padding-top: 10px;
-  border-top: 1px solid #c1d6b323;
-  color: #b6c6af;
-  font-size: 11px;
-  line-height: 1.7;
-}
-.leaf-newsletter-details summary {
-  width: fit-content;
-  padding-block: 3px;
-  color: #c8d6c1;
-  cursor: pointer;
-}
-.leaf-newsletter-details p {
-  margin: 8px 0 0;
-}
-.leaf-footer-bottom {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px;
-  border-top: 1px solid #c1d6b323;
-  padding-top: 22px;
-}
-.leaf-footer-legal {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px 24px;
-  color: #a8bba0;
-}
-.leaf-footer-legal p {
-  margin: 0;
-  font-size: 10px;
-  letter-spacing: 0.5px;
-  line-height: 1.8;
-}
-.leaf-footer-legal a {
-  color: #c0d0b7;
-  font-size: 11px;
-  line-height: 1.8;
-  text-decoration: underline;
-  text-decoration-color: #b8cca04d;
-  text-underline-offset: 4px;
-}
-.leaf-footer-legal a:hover {
-  color: #eff4e9;
-}
-.leaf-footer-social-area {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-.leaf-footer-social-label {
-  color: #b3c4ab;
-  font-size: 10px;
-  line-height: 1.5;
-}
-.leaf-footer-socials {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-.leaf-footer-socials li {
-  padding: 0;
-  margin: 0;
-}
-.leaf-footer-socials a {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid #bbcea129;
-  border-radius: 50%;
-  color: #d1dec8;
-  background: #ffffff03;
-  transition:
-    color 0.2s,
-    background 0.2s,
-    border-color 0.2s;
-}
-.leaf-footer-socials a:hover,
-.leaf-footer-socials a:focus-visible {
-  color: #f5f8ef;
-  border-color: #bbcea16e;
-  background: #ffffff12;
-}
-.leaf-footer-socials svg {
-  width: 17px;
-  height: 17px;
-}
-.leaf-footer :focus-visible {
-  outline-color: #caddb6;
-}
-
 @media (max-width: 1100px) {
   .leaf-topbar-inner,
   .leaf-header-inner,
@@ -626,10 +221,6 @@
   .leaf-header-nav a {
     font-size: 10px;
     letter-spacing: 0.8px;
-  }
-  .leaf-footer-grid {
-    grid-template-columns: 1fr 1fr;
-    gap: 38px 56px;
   }
 }
 @media (max-width: 900px) {
@@ -675,11 +266,6 @@
   .leaf-header-nav a::after {
     display: none;
   }
-  .leaf-footer-bottom {
-    flex-direction: column-reverse;
-    align-items: flex-start;
-    gap: 22px;
-  }
 }
 @media (max-width: 620px) {
   .leaf-topbar-inner,
@@ -715,62 +301,730 @@
   .leaf-header-nav {
     padding-inline: 18px;
   }
-  .leaf-footer-inner {
-    padding-top: 40px;
-    padding-bottom: 28px;
+}
+/* Footer */
+.leaf-footer {
+  --pine: #0c251d;
+  --ivory: #fffdf6;
+  --gold: #ebd8a4;
+  --line: #e6eddb30;
+  --rim: 40px;
+  --glide: cubic-bezier(0.22, 0.72, 0.23, 1);
+  background: var(--pine);
+  color: var(--ivory);
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.leaf-footer a {
+  text-decoration: none;
+}
+.leaf-footer :focus-visible {
+  outline-color: var(--gold);
+}
+.leaf-footer-invite {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #102b21;
+}
+.leaf-footer-contact-block {
+  position: relative;
+  z-index: 1;
+  width: fit-content;
+  max-width: 100%;
+  padding-block: clamp(44px, 4vw, 72px);
+}
+.leaf-footer-city {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  color: #e8eee1;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.leaf-footer-city .leaf-location-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  box-shadow: 0 0 0 5px #ebd8a412;
+  margin-left: 5px;
+}
+.leaf-footer-city time {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+}
+.leaf-footer-city time::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: #ebd8a480;
+}
+.leaf-footer-invite h2 {
+  margin: 22px 0 30px;
+  font:
+    400 clamp(52px, 5.6vw, 86px)/1.07 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.035em;
+}
+.leaf-footer-invite em {
+  margin-left: 0.045em;
+  color: var(--gold);
+}
+.leaf-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.leaf-footer-actions a,
+.leaf-footer-mail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: var(--ivory);
+}
+.leaf-footer-actions a {
+  min-height: 50px;
+  padding: 10px 22px;
+  font-weight: 600;
+  border-radius: 50px;
+  border: 1px solid #fffdf680;
+  background: #0a211975;
+  transition:
+    background 0.26s,
+    color 0.26s,
+    border-color 0.26s,
+    transform 0.32s var(--glide);
+}
+.leaf-footer-actions .leaf-footer-call {
+  background: var(--ivory);
+  color: var(--pine);
+  border-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.leaf-footer-chat svg {
+  width: 20px;
+  height: 20px;
+}
+.leaf-footer-actions a:is(:hover, :focus-visible) {
+  background: var(--gold);
+  border-color: transparent;
+  color: var(--pine);
+  transform: translateY(-2px);
+}
+.leaf-footer-mail {
+  min-height: 44px;
+  margin-top: 12px;
+  color: #e4e9dc;
+  overflow-wrap: anywhere;
+}
+.leaf-footer-mail svg {
+  color: var(--gold);
+  width: 18px;
+  flex: none;
+  transition: transform 0.32s var(--glide);
+}
+.leaf-footer-mail:is(:hover, :focus-visible) svg {
+  transform: translate(3px, -3px);
+}
+
+/* The photos share the same frame and only change on request. */
+.leaf-rooms {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+}
+.leaf-rooms-photos {
+  position: absolute;
+  isolation: isolate;
+  inset: 0 0 0 33%;
+  overflow: hidden;
+  touch-action: pan-y pinch-zoom;
+}
+.leaf-rooms-photos::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, #102b21 0%, #102b21ab 20%, transparent 64%),
+    linear-gradient(0deg, #081c16bf, #081c166b 22%, transparent 46%);
+}
+.leaf-rooms-photos img {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 56%;
+  mix-blend-mode: plus-lighter;
+  transform: scale(1.055);
+  opacity: 0;
+  transition:
+    opacity 0.65s ease-in-out,
+    transform 1.2s var(--glide);
+}
+.leaf-rooms-photos img:first-child {
+  object-position: 50% 80%;
+}
+.leaf-rooms-photos img[data-active="true"] {
+  opacity: 1;
+  transform: none;
+}
+.leaf-rooms-controls {
+  position: absolute;
+  right: max(var(--rim), (100% - 1264px) / 2);
+  bottom: clamp(32px, 4vw, 72px);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.leaf-rooms-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 13px;
+  margin-right: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.1em;
+  text-shadow: 0 1px 5px #000b;
+}
+.leaf-rooms-track {
+  width: 81px;
+  height: 2px;
+  background: #fffae65c;
+}
+.leaf-rooms-track span {
+  display: block;
+  background: var(--gold);
+  height: 100%;
+  transition: transform 0.5s var(--glide);
+}
+.leaf-rooms-controls button,
+.leaf-footer-socials a,
+.leaf-footer-top span {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--ivory);
+  background: transparent;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid #fffae64d;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    border-color 0.25s;
+}
+.leaf-rooms-controls button {
+  width: 48px;
+  height: 48px;
+  background: #0c211a7a;
+  border-color: #fffae696;
+  backdrop-filter: blur(12px);
+}
+.leaf-rooms-controls[aria-busy="true"] button {
+  cursor: progress;
+}
+.leaf-rooms-controls button:is(:hover, :focus-visible),
+.leaf-footer-socials a:is(:hover, :focus-visible),
+.leaf-footer-top:is(:hover, :focus-visible) span {
+  background: var(--ivory);
+  color: var(--pine);
+  border-color: transparent;
+}
+.leaf-footer-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1fr 1.25fr;
+  gap: clamp(32px, 5vw, 92px);
+  padding-block: clamp(38px, 4vw, 62px) 36px;
+  border-bottom: 1px solid var(--line);
+}
+.leaf-footer-grid > div {
+  min-width: 0;
+}
+.leaf-footer .leaf-brand {
+  color: var(--ivory);
+}
+.leaf-brand-footer .leaf-brand-word {
+  font-size: 42px;
+  letter-spacing: 0.18em;
+}
+.leaf-brand-footer .leaf-brand-caption {
+  font-size: 9px;
+  letter-spacing: 0.24em;
+}
+.leaf-brand-footer .logo-leaf-icon {
+  width: 22px;
+  height: 22px;
+  filter: brightness(0) invert(89%) sepia(16%) saturate(575%) hue-rotate(43deg);
+  transition: transform 0.45s var(--glide);
+  transform-origin: bottom left;
+}
+.leaf-brand-footer:is(:hover, :focus-visible) .logo-leaf-icon {
+  transform: rotate(-15deg);
+}
+.leaf-footer-description {
+  margin: 20px 0 24px;
+  white-space: pre-line;
+  font-size: 16px;
+  color: #d3ded4;
+  line-height: 1.7;
+}
+.leaf-footer-socials,
+.leaf-footer-navigation ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.leaf-footer-socials {
+  display: flex;
+  gap: 10px;
+}
+.leaf-footer-socials svg {
+  width: 19px;
+  height: 19px;
+}
+.leaf-footer-heading {
+  margin: 3px 0 20px;
+  color: var(--gold);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.6;
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+}
+.leaf-footer-navigation ul {
+  display: grid;
+  grid-template-rows: repeat(4, auto);
+  grid-auto-flow: column;
+  column-gap: 22px;
+}
+.leaf-footer-navigation a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  font-size: 16px;
+  color: #eff2e9;
+}
+.leaf-footer-navigation a::after {
+  position: absolute;
+  content: "";
+  inset: auto 0 6px;
+  height: 1px;
+  background: var(--gold);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.35s var(--glide);
+}
+.leaf-footer-navigation a:is(:hover, :focus-visible)::after {
+  transform: scaleX(1);
+}
+.leaf-footer-navigation a:is(:hover, :focus-visible) {
+  color: var(--gold);
+}
+.leaf-footer-newsletter-intro {
+  margin: 0 0 16px;
+  color: #eff2e9;
+  font-size: 16px;
+}
+.leaf-newsletter {
+  margin: 0;
+  min-width: 0;
+}
+.leaf-newsletter > label:not(.leaf-newsletter-consent) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.leaf-newsletter-field {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border: 1px solid #a8c09760;
+  border-radius: 40px;
+  background: #ffffff06;
+  transition: border-color 0.2s;
+}
+.leaf-newsletter-field:focus-within {
+  border-color: #d7c18a;
+  box-shadow: 0 0 0 3px #d7c18a14;
+}
+.leaf-newsletter-field input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 50px;
+  padding: 12px 6px 12px 18px;
+  margin: 0;
+  border: 0;
+  border-radius: 40px;
+  background: transparent;
+  color: #f2f5ec;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.leaf-newsletter-field input::placeholder {
+  color: #c4d2c7;
+  opacity: 0.85;
+}
+.leaf-newsletter-field input:focus-visible {
+  outline-offset: -4px;
+}
+.leaf-newsletter .leaf-newsletter-submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  min-height: 44px;
+  margin: 4px;
+  padding: 9px 18px;
+  border: 0;
+  border-radius: 40px;
+  background: var(--gold);
+  color: #1a3027;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.leaf-newsletter .leaf-newsletter-submit:hover:not(:disabled) {
+  background: var(--ivory);
+}
+.leaf-newsletter .leaf-newsletter-submit:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+.leaf-newsletter > .leaf-newsletter-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 14px 0 0;
+  color: #d0dbca;
+  font-size: 12px;
+  line-height: 1.7;
+  cursor: pointer;
+}
+.leaf-newsletter-consent input {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  margin: 3px 0 0;
+  accent-color: #d7c18a;
+  cursor: pointer;
+}
+.leaf-newsletter a,
+.leaf-newsletter-security button {
+  color: #e2cd97;
+  text-decoration: underline;
+  text-decoration-color: #e2cd9759;
+  text-underline-offset: 3px;
+}
+.leaf-newsletter a:hover {
+  color: #f4e5c1;
+}
+.leaf-newsletter-note {
+  margin: 8px 0 0;
+  color: #bdcfc4;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.leaf-newsletter-captcha {
+  margin-top: 10px;
+}
+.leaf-newsletter-captcha:empty {
+  display: none;
+}
+.leaf-newsletter-security {
+  margin-top: 6px;
+  color: #bdcfc4;
+  font-size: 11px;
+  line-height: 1.6;
+}
+.leaf-newsletter-security p {
+  margin: 0;
+}
+.leaf-newsletter-security button {
+  min-height: 32px;
+  padding: 3px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 12px;
+}
+.leaf-newsletter-status:empty {
+  display: none;
+}
+.leaf-newsletter-status p {
+  padding: 10px 12px;
+  border: 1px solid #bdcfa940;
+  border-radius: 6px;
+  background: #bdcfa90a;
+  color: #e1ebd9;
+  margin: 10px 0 0;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.leaf-newsletter-status[data-status="error"] p {
+  border-color: #e5ab9359;
+  background: #e5ab930a;
+  color: #f2c6b4;
+}
+.leaf-newsletter-details {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #c1d6b323;
+  color: #bdcfc4;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.leaf-newsletter-details summary {
+  width: fit-content;
+  padding-block: 3px;
+  color: #c8d6c1;
+  cursor: pointer;
+}
+.leaf-newsletter-details p {
+  margin: 8px 0 0;
+}
+.leaf-footer-bottom,
+.leaf-footer-legal,
+.leaf-footer-top {
+  display: flex;
+  align-items: center;
+}
+.leaf-footer-bottom {
+  justify-content: space-between;
+  padding-block: 18px;
+  gap: 16px;
+}
+.leaf-footer-legal {
+  flex-wrap: wrap;
+  gap: 8px 26px;
+  color: #b7c8bb;
+  font-size: 12px;
+}
+.leaf-footer-legal p {
+  margin: 0;
+  letter-spacing: 0.06em;
+}
+.leaf-footer-legal a {
+  color: inherit;
+}
+.leaf-footer-legal a:hover {
+  color: var(--ivory);
+  text-decoration: underline;
+}
+.leaf-footer-top {
+  flex: none;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #e6edde;
+  gap: 14px;
+  font-size: 14px;
+}
+.leaf-footer-top svg {
+  transition: transform 0.3s var(--glide);
+}
+.leaf-footer-top:hover svg {
+  transform: translateY(-2px);
+}
+@media (scripting: none) {
+  .leaf-footer-top,
+  .leaf-rooms-controls {
+    display: none;
+  }
+}
+@media (max-width: 1100px) {
+  .leaf-footer {
+    --rim: 28px;
   }
   .leaf-footer-grid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 32px;
-    padding-bottom: 32px;
+    grid-template-columns: 0.8fr 1fr 1.25fr;
+    gap: 30px;
   }
-  .leaf-footer-brand-block {
-    padding-bottom: 26px;
-    border-bottom: 1px solid #c1d6b31c;
+}
+@media (max-width: 920px) {
+  .leaf-footer-grid {
+    grid-template-columns: 0.88fr 1.12fr;
+    gap: 30px 42px;
+  }
+  .leaf-footer-newsletter-block {
+    grid-row: 1 / 3;
+    grid-column: 2;
   }
   .leaf-footer-description {
-    margin-block: 18px 14px;
-    font-size: 14px;
-  }
-  .leaf-footer h3.leaf-footer-heading {
-    margin-top: 0;
-    margin-bottom: 14px;
-  }
-  .leaf-footer-navigation ul {
-    gap: 0 20px;
+    margin: 14px 0 18px;
   }
   .leaf-footer-navigation a {
     min-height: 44px;
-    font-size: 13px;
   }
-  .leaf-footer-contact-copy,
-  .leaf-footer-newsletter-intro {
-    font-size: 13px;
+  .leaf-footer-heading {
+    margin: 0 0 14px;
   }
-  .leaf-footer-contact + .leaf-footer-contact {
-    margin-top: 10px;
+  .leaf-footer-legal {
+    column-gap: 16px;
   }
-  .leaf-newsletter-field input {
-    font-size: 16px;
+  .leaf-rooms-photos {
+    left: 36%;
   }
-  .leaf-newsletter .leaf-newsletter-submit {
-    min-height: 44px;
-    padding-inline: 14px;
+  .leaf-rooms-track {
+    width: 48px;
   }
-  .leaf-footer-social-area {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 12px;
+}
+@media (max-width: 720px) {
+  .leaf-footer {
+    --rim: 24px;
+  }
+  .leaf-footer-invite {
+    --photo: clamp(240px, 60vw, 330px);
+  }
+  .leaf-footer-invite .leaf-footer-inner {
+    padding-top: var(--photo);
+  }
+  .leaf-footer-contact-block {
+    padding-block: 0 26px;
+  }
+  .leaf-footer-invite h2 {
+    font-size: clamp(38px, 10.5vw, 60px);
+    margin-block: 12px 22px;
+  }
+  .leaf-footer-city {
+    font-size: 10px;
+  }
+  .leaf-footer-actions {
+    gap: 10px;
+  }
+  .leaf-footer-actions a {
+    padding-inline: 16px;
+    font-size: 14px;
+    min-height: 48px;
+    gap: 8px;
+  }
+  .leaf-footer-mail {
+    margin-top: 6px;
+    font-size: 14px;
+  }
+  .leaf-rooms {
+    bottom: auto;
+    height: var(--photo);
+  }
+  .leaf-rooms-photos {
+    left: 0;
+  }
+  .leaf-rooms-photos::after {
+    background:
+      linear-gradient(0deg, #102b21, transparent 42%),
+      linear-gradient(180deg, #071d1640, transparent 46%);
+  }
+  .leaf-rooms-controls {
+    bottom: 20px;
+    gap: 8px;
+  }
+  .leaf-rooms-controls button {
+    width: 44px;
+    height: 44px;
+  }
+  .leaf-rooms-count {
+    margin-right: 6px;
+    gap: 10px;
+  }
+  .leaf-footer-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+    padding-block: 32px 26px;
+  }
+  .leaf-footer-brand-block {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+  }
+  .leaf-brand-footer .leaf-brand-word {
+    font-size: 32px;
+  }
+  .leaf-brand-footer .leaf-brand-caption {
+    font-size: 7px;
+  }
+  .leaf-brand-footer .logo-leaf-icon {
+    height: 17px;
+    width: 17px;
   }
   .leaf-footer-socials {
     gap: 7px;
   }
-  .leaf-footer-socials a {
-    width: 40px;
-    height: 40px;
+  .leaf-footer-description {
+    display: none;
   }
-  .leaf-footer-socials svg {
-    width: 17px;
-    height: 17px;
+  .leaf-footer-newsletter-block {
+    grid-row: auto;
+    grid-column: auto;
+    border-top: 1px solid var(--line);
+    padding-top: 26px;
+  }
+  .leaf-footer-heading {
+    margin-bottom: 10px;
+  }
+  .leaf-footer-navigation a,
+  .leaf-footer-newsletter-intro {
+    font-size: 15px;
+  }
+  .leaf-footer-bottom {
+    align-items: flex-start;
+    padding-block: 20px 28px;
+  }
+  .leaf-footer-legal {
+    display: grid;
+    gap: 12px;
+  }
+  .leaf-footer-top {
+    font-size: 0;
+    gap: 0;
+  }
+}
+@media (max-width: 370px) {
+  .leaf-footer .leaf-footer-inner {
+    padding-inline: 16px;
+  }
+  .leaf-footer {
+    --rim: 16px;
+  }
+  .leaf-footer-actions a {
+    padding-inline: 11px;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .leaf-footer-socials {
+    gap: 4px;
+  }
+  .leaf-brand-footer .leaf-brand-word {
+    font-size: 28px;
+  }
+  .leaf-brand-footer .leaf-brand-caption {
+    font-size: 6px;
+  }
+  .leaf-newsletter .leaf-newsletter-submit {
+    padding-inline: 12px;
+    gap: 4px;
   }
 }
