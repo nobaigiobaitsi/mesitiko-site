@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useAthensClock, useLoftLight } from "../lib/loftLight.js";
 import { asset } from "../lib/assets.js";
 import { MenuLink } from "./MenuLink.jsx";
 import { site, menu } from "../data/site.js";
@@ -6,11 +7,11 @@ import { routes } from "../data/routes.js";
 import { Icon } from "./Icon.jsx";
 import { Newsletter } from "./Newsletter.jsx";
 
-const rooms = [
-  { image: "sell_image", el: "Δίπλα στο τζάκι", en: "By the fire" },
-  { image: "living_room_image", el: "Θέα στην πόλη", en: "City view" },
-  { image: "hero_image", el: "Το loft", en: "The loft" },
-];
+const athensClock = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Athens",
+  hour: "2-digit",
+  minute: "2-digit",
+});
 
 function Arrow({ direction }) {
   return (
@@ -34,23 +35,8 @@ function Arrow({ direction }) {
 }
 
 function AthensTime({ el }) {
-  const [time, setTime] = useState("");
-  useEffect(() => {
-    const clock = new Intl.DateTimeFormat("en-GB", {
-      timeZone: "Europe/Athens",
-      hour: "2-digit",
-      minute: "2-digit",
-    });
-    let timer;
-    function tick() {
-      const now = new Date();
-      setTime(clock.format(now));
-      timer = window.setTimeout(tick, 60000 - (now.getTime() % 60000));
-    }
-    tick();
-    return () => window.clearTimeout(timer);
-  }, []);
-
+  const now = useAthensClock();
+  const time = now === null ? "" : athensClock.format(now);
   return (
     <p className="leaf-footer-city">
       <span className="leaf-location-dot" aria-hidden="true" />
@@ -60,111 +46,46 @@ function AthensTime({ el }) {
   );
 }
 
-function Rooms({ lang }) {
-  const el = lang === "el";
-  const [current, setCurrent] = useState(0);
-  const [requested, setRequested] = useState(null);
-  const images = useRef([]);
-  const touch = useRef(null);
-
-  function change(step) {
-    const index = ((requested ?? current) + step + rooms.length) % rooms.length;
-    setRequested(index);
-    // Keep the previous photo visible until the chosen one is ready.
-    if (images.current[index]?.naturalWidth) setCurrent(index);
-  }
-
-  function swipe(event) {
-    const start = touch.current;
-    touch.current = null;
-    if (!start || event.touches.length) return;
-    const end = event.changedTouches[0];
-    const distance = end.clientX - start.clientX;
+function FooterLeaf() {
+  const artwork = useRef(null);
+  useEffect(() => {
+    const node = artwork.current;
     if (
-      Math.abs(distance) >
-      Math.max(42, Math.abs(end.clientY - start.clientY) * 1.5)
-    ) {
-      change(distance < 0 ? 1 : -1);
-    }
-  }
-
+      !window.IntersectionObserver ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    node.dataset.draw = "waiting";
+    const observer = new IntersectionObserver(
+      (entries) => {
+        // Reset only once the entire invitation is out of view.
+        for (const entry of entries) {
+          if (entry.intersectionRatio >= 0.12) node.dataset.draw = "active";
+          else if (!entry.isIntersecting) node.dataset.draw = "waiting";
+        }
+      },
+      { threshold: [0, 0.12] },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      delete node.dataset.draw;
+    };
+  }, []);
   return (
-    <div
-      className="leaf-rooms"
-      role="group"
-      aria-label={el ? "Φωτογραφίες χώρων" : "Room photos"}
-    >
-      <div
-        className="leaf-rooms-photos"
-        aria-hidden="true"
-        onTouchStart={(event) => {
-          touch.current = event.touches.length === 1 ? event.touches[0] : null;
-        }}
-        onTouchEnd={swipe}
-        onTouchCancel={() => {
-          touch.current = null;
-        }}
+    <div className="leaf-footer-atmosphere" aria-hidden="true" ref={artwork}>
+      <svg
+        className="leaf-footer-leaf"
+        viewBox="0 0 560 520"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        focusable="false"
       >
-        {/* Only the cover is needed before the first swipe or button press. */}
-        {rooms
-          .slice(0, requested === null ? 1 : rooms.length)
-          .map(({ image }, index) => (
-            <img
-              key={image}
-              ref={(node) => {
-                images.current[index] = node;
-              }}
-              src={asset(`assets/${image}.webp`)}
-              alt=""
-              loading={index === requested ? "eager" : "lazy"}
-              decoding="async"
-              fetchPriority={index === requested ? "auto" : "low"}
-              data-active={index === current}
-              onLoad={() => {
-                if (index === requested) setCurrent(index);
-              }}
-            />
-          ))}
-      </div>
-      <div
-        className="leaf-rooms-controls"
-        aria-busy={requested !== null && requested !== current}
-      >
-        <span
-          className="leaf-rooms-count"
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          <span className="leaf-visually-hidden">
-            {rooms[current][lang]} ·{" "}
-          </span>
-          {String(current + 1).padStart(2, "0")}
-          <span className="leaf-rooms-track" aria-hidden="true">
-            <span
-              style={{
-                transform: `translateX(${current * 100}%)`,
-                width: `${100 / rooms.length}%`,
-              }}
-            />
-          </span>
-          <span className="leaf-visually-hidden"> / </span>
-          {String(rooms.length).padStart(2, "0")}
-        </span>
-        <button
-          type="button"
-          aria-label={el ? "Προηγούμενη φωτογραφία" : "Previous photo"}
-          onClick={() => change(-1)}
-        >
-          <Arrow direction={180} />
-        </button>
-        <button
-          type="button"
-          aria-label={el ? "Επόμενη φωτογραφία" : "Next photo"}
-          onClick={() => change(1)}
-        >
-          <Arrow direction={0} />
-        </button>
-      </div>
+        <path pathLength="1" d="M24 509C49 259 144 69 536 9" />
+        <path pathLength="1" d="M24 509C312 478 491 334 536 9" />
+        <path pathLength="1" d="M24 509C152 266 334 187 536 9" />
+      </svg>
     </div>
   );
 }
@@ -177,57 +98,68 @@ function backToTop() {
   window.scrollTo({ top: 0, behavior: reduced ? "instant" : "smooth" });
 }
 
-export function Footer({ lang }) {
-  const el = lang === "el";
+function ContactInvite({ el }) {
   const whatsapp = site.socials.find((s) => s.key === "whatsapp");
-
+  const light = useLoftLight();
   return (
-    <footer className="site-footer leaf-footer">
-      <div className="leaf-footer-invite">
-        <div className="leaf-footer-inner">
-          <div className="leaf-footer-contact-block">
-            <AthensTime el={el} />
-            <h2>
-              {el ? "Ας " : "Let’s "}
-              <em>{el ? "μιλήσουμε." : "talk."}</em>
-            </h2>
-            <div className="leaf-footer-actions">
-              <a className="leaf-footer-call" href={site.phoneHref}>
-                <svg
-                  width="18"
-                  height="18"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.7"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.1 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
-                </svg>
-                {site.phone}
-              </a>
-              {whatsapp && (
-                <a
-                  className="leaf-footer-chat"
-                  href={whatsapp.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Icon name={whatsapp.key} />
-                  {whatsapp.name}
-                </a>
-              )}
-            </div>
-            <a className="leaf-footer-mail" href={`mailto:${site.email}`}>
-              {site.email}
-              <Arrow direction={-45} />
+    <div
+      className="leaf-footer-invite"
+      data-light={light.phase}
+      data-light-changed={light.changed}
+      style={light.style}
+    >
+      <FooterLeaf />
+      <div className="leaf-footer-inner">
+        <div className="leaf-footer-contact-block">
+          <AthensTime el={el} />
+          <h2>
+            {el ? "Ας " : "Let’s "}
+            <em>{el ? "μιλήσουμε." : "talk."}</em>
+          </h2>
+          <div className="leaf-footer-actions">
+            <a className="leaf-footer-call" href={site.phoneHref}>
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.1 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.1 9.9a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92Z" />
+              </svg>
+              {site.phone}
             </a>
+            {whatsapp && (
+              <a
+                className="leaf-footer-chat"
+                href={whatsapp.url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Icon name={whatsapp.key} />
+                {whatsapp.name}
+              </a>
+            )}
           </div>
-          <Rooms lang={lang} />
+          <a className="leaf-footer-mail" href={`mailto:${site.email}`}>
+            {site.email}
+            <Arrow direction={-45} />
+          </a>
         </div>
       </div>
+    </div>
+  );
+}
+
+export function Footer({ lang }) {
+  const el = lang === "el";
+  return (
+    <footer className="site-footer leaf-footer">
+      <ContactInvite el={el} />
       <div className="leaf-footer-inner">
         <div className="leaf-footer-grid">
           <div className="leaf-footer-brand-block">

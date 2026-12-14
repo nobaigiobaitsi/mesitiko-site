@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const storageKey = "leaf.loft.light";
 let memoryMode = "auto";
@@ -98,58 +98,76 @@ function readMode() {
   }
 }
 
-function scene(mode) {
-  if (mode === "day") return day;
-  if (mode === "evening") return evening;
-  return athensLight(Math.floor(Date.now() / minute) * minute);
+// The loft, inner header, footer and Athens clock share one minute timer.
+// Start it only in the browser, after the static markup has hydrated.
+const listeners = new Set();
+let light = day;
+let timestamp = null;
+let timer;
+
+function refresh() {
+  window.clearTimeout(timer);
+  if (document.hidden) return;
+  const now = Date.now();
+  timestamp = now - (now % minute);
+  const scene =
+    memoryMode === "auto"
+      ? athensLight(timestamp)
+      : memoryMode === "day"
+        ? day
+        : evening;
+  // Leave the room untouched when only the clock needs updating.
+  if (light.mode !== memoryMode || light.style !== scene.style) {
+    light = {
+      ...scene,
+      mode: memoryMode,
+      changed: light.mode ? true : undefined,
+    };
+  }
+  listeners.forEach((notify) => notify());
+  timer = window.setTimeout(refresh, minute - (now % minute));
+}
+
+function subscribe(notify) {
+  listeners.add(notify);
+  if (listeners.size === 1) {
+    memoryMode = readMode();
+    document.addEventListener("visibilitychange", refresh);
+    window.addEventListener("pageshow", refresh);
+    refresh();
+  }
+  return () => {
+    listeners.delete(notify);
+    if (listeners.size) return;
+    window.clearTimeout(timer);
+    document.removeEventListener("visibilitychange", refresh);
+    window.removeEventListener("pageshow", refresh);
+  };
+}
+
+function choose(next) {
+  memoryMode = next;
+  try {
+    sessionStorage.setItem(storageKey, next);
+  } catch {
+    // The in-memory choice still follows client-side navigation.
+  }
+  refresh();
 }
 
 export function useLoftLight() {
-  // Match the static page on hydration. Restore without a fade on first paint.
-  const [light, setLight] = useState(null);
-  const mode = light?.mode;
-  useLayoutEffect(() => {
-    const saved = readMode();
-    setLight({ mode: saved, ...scene(saved) });
-  }, []);
+  const snapshot = useSyncExternalStore(
+    subscribe,
+    () => light,
+    () => day,
+  );
+  return { ...snapshot, choose };
+}
 
-  useEffect(() => {
-    if (mode !== "auto") return;
-    let timer;
-    function schedule() {
-      if (!document.hidden)
-        timer = window.setTimeout(refresh, minute - (Date.now() % minute));
-    }
-    function refresh() {
-      window.clearTimeout(timer);
-      if (document.hidden) return;
-      const next = scene("auto");
-      setLight((current) =>
-        current.mode !== "auto" || current.style === next.style
-          ? current
-          : { mode: "auto", ...next, changed: true },
-      );
-      schedule();
-    }
-    schedule();
-    document.addEventListener("visibilitychange", refresh);
-    window.addEventListener("pageshow", refresh);
-    return () => {
-      window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", refresh);
-      window.removeEventListener("pageshow", refresh);
-    };
-  }, [mode]);
-
-  function choose(next) {
-    memoryMode = next;
-    try {
-      sessionStorage.setItem(storageKey, next);
-    } catch {
-      // The in-memory choice still follows client-side navigation.
-    }
-    setLight({ mode: next, ...scene(next), changed: true });
-  }
-
-  return { ...(light ?? day), choose };
+export function useAthensClock() {
+  return useSyncExternalStore(
+    subscribe,
+    () => timestamp,
+    () => null,
+  );
 }
