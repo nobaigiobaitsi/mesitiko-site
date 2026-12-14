@@ -125,6 +125,11 @@ export function Property({ property, lang }) {
                   </ul>
                 </>
               )}
+              <p className="lpd-disclaimer">
+                {el
+                  ? "Καταβάλλουμε κάθε προσπάθεια για την ακρίβεια και την ενημέρωση των αγγελιών μας. Οι πληροφορίες παρέχονται με επιφύλαξη τυχόν ανακριβειών, παραλείψεων ή μεταβολών."
+                  : "We make every effort to keep our listings accurate and up to date. Information is provided subject to possible inaccuracies, omissions or changes."}
+              </p>
               {(location || mapUrl) && (
                 <>
                   <h2>{el ? "Τοποθεσία" : "Location"}</h2>
