@@ -17,6 +17,7 @@
     "format": "prettier --write src scripts tests *.js *.html *.md .env.example .github/workflows/*.yml --ignore-unknown"
   },
   "dependencies": {
+    "leaflet": "1.9.4",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-router-dom": "7.18.4",

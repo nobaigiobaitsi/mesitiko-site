@@ -157,6 +157,36 @@ test("Missing or invalid property maps never embed the site itself", () => {
   }
 });
 
+test("A bilingual neighbourhood circle replaces any old pin and precedes the disclaimer", () => {
+  for (const lang of ["el", "en"]) {
+    const property = structuredClone(properties[0]);
+    property.mapArea = { lat: 38.0373, lng: 23.8021, radius: 300 };
+    property.locales[lang].features = ["Balcony"];
+    const html = render(Property, { property, lang });
+    assert.equal(html.split('class="leaf-area-surface"').length, 2);
+    assert.ok(
+      html.includes(lang === "el" ? "Ο κύκλος δείχνει" : "The circle shows"),
+    );
+    assert.ok(html.indexOf("lpd-features") < html.indexOf("leaf-area-surface"));
+    assert.ok(
+      html.indexOf("leaf-area-surface") < html.indexOf("lpd-disclaimer"),
+    );
+    assert.doesNotMatch(html, /<iframe|www.google.com\/maps/);
+    for (const mapArea of [
+      null,
+      { lat: 90, lng: 23, radius: 300 },
+      { lat: 38, lng: 23, radius: 1 },
+    ]) {
+      const hidden = render(Property, {
+        property: { ...property, mapArea },
+        lang,
+      });
+      assert.doesNotMatch(hidden, /<iframe|leaf-area-surface|lpd-area-note/);
+      assert.match(hidden, /lpd-disclaimer/);
+    }
+  }
+});
+
 test("Public descriptions retain spacing safely and empty amenities are hidden", () => {
   for (const lang of ["el", "en"]) {
     const property = structuredClone(properties[0]);

@@ -502,6 +502,17 @@ body:has(.leaf-lightbox[open]) {
   overflow-wrap: anywhere;
 }
 
+.lpd-wrap .lpd-main-col .lpd-area-name {
+  margin: 0 0 14px;
+  color: #53665b;
+  font-size: 15px;
+}
+.lpd-wrap .lpd-main-col .lpd-area-note {
+  margin: 9px 0 0;
+  color: #58675e;
+  font-size: 13px;
+  line-height: 1.55;
+}
 .lpd-wrap .lpd-main-col .lpd-disclaimer {
   margin: 24px 0 0;
   padding-top: 16px;

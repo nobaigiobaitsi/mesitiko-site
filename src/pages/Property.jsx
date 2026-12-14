@@ -2,6 +2,7 @@ import { propertyMapUrl } from "../lib/maps.js";
 import { Link, useLocation } from "react-router-dom";
 import { ContactForm } from "../components/ContactForm.jsx";
 import { Gallery } from "../components/Gallery.jsx";
+import { AreaMap } from "../components/AreaMap.jsx";
 import { site } from "../data/site.js";
 import { routes } from "../data/routes.js";
 import {
@@ -16,8 +17,19 @@ export function Property({ property, lang }) {
   const data = property.locales[lang];
   const features = (data.features || []).filter((feature) => feature.trim());
   const el = lang === "el";
-  const mapUrl = propertyMapUrl(property.mapUrl, lang);
-  const location = data.location?.trim() === data.address?.trim() ? "" : data.location;
+  const { mapArea } = property;
+  const area =
+    Number.isFinite(mapArea?.lat) &&
+    Math.abs(mapArea.lat) <= 85 &&
+    Number.isFinite(mapArea.lng) &&
+    Math.abs(mapArea.lng) <= 180 &&
+    [200, 300, 500, 1000].includes(mapArea.radius)
+      ? mapArea
+      : null;
+  const mapUrl =
+    mapArea === undefined ? propertyMapUrl(property.mapUrl, lang) : null;
+  const location =
+    data.location?.trim() === data.address?.trim() ? "" : data.location;
   const section = propertySection(property, lang);
   const { state } = useLocation();
   const previous = state?.listingReturn;
@@ -125,15 +137,23 @@ export function Property({ property, lang }) {
                   </ul>
                 </>
               )}
-              <p className="lpd-disclaimer">
-                {el
-                  ? "Καταβάλλουμε κάθε προσπάθεια για την ακρίβεια και την ενημέρωση των αγγελιών μας. Οι πληροφορίες παρέχονται με επιφύλαξη τυχόν ανακριβειών, παραλείψεων ή μεταβολών."
-                  : "We make every effort to keep our listings accurate and up to date. Information is provided subject to possible inaccuracies, omissions or changes."}
-              </p>
-              {(location || mapUrl) && (
+              {(area || location || mapUrl) && (
                 <>
                   <h2>{el ? "Τοποθεσία" : "Location"}</h2>
+                  {area && data.address && (
+                    <p className="lpd-area-name">{data.address}</p>
+                  )}
                   {location && <p>{location}</p>}
+                  {area && (
+                    <>
+                      <AreaMap area={area} lang={lang} />
+                      <p className="lpd-area-note">
+                        {el
+                          ? "Ο κύκλος δείχνει την ευρύτερη περιοχή του ακινήτου. Η ακριβής διεύθυνση δεν εμφανίζεται."
+                          : "The circle shows the general area of the property. The exact address is not shown."}
+                      </p>
+                    </>
+                  )}
                   {mapUrl && (
                     <>
                       <iframe
@@ -150,6 +170,11 @@ export function Property({ property, lang }) {
                   )}
                 </>
               )}
+              <p className="lpd-disclaimer">
+                {el
+                  ? "Καταβάλλουμε κάθε προσπάθεια για την ακρίβεια και την ενημέρωση των αγγελιών μας. Οι πληροφορίες παρέχονται με επιφύλαξη τυχόν ανακριβειών, παραλείψεων ή μεταβολών."
+                  : "We make every effort to keep our listings accurate and up to date. Information is provided subject to possible inaccuracies, omissions or changes."}
+              </p>
             </div>
           </div>
         </div>
