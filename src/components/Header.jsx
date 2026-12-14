@@ -1,20 +1,20 @@
-import { useId, useLayoutEffect, useRef, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { MenuLink } from "./MenuLink.jsx";
 import { menu } from "../data/site.js";
 import { routes } from "../data/routes.js";
 import { asset } from "../lib/assets.js";
+import { useLoftLight } from "../lib/loftLight.js";
 
 function HeaderBackdrop() {
-  const [evening, setEvening] = useState(false);
-  useLayoutEffect(() => {
-    try {
-      setEvening(sessionStorage.getItem("leaf.loft.light") === "evening");
-    } catch {
-      // Without session storage the default is daylight.
-    }
-  }, []);
+  const light = useLoftLight();
   return (
-    <div className="leaf-header-sky" data-evening={evening} aria-hidden="true">
+    <div
+      className="leaf-header-sky"
+      data-light={light.phase}
+      data-light-changed={light.changed}
+      style={light.style}
+      aria-hidden="true"
+    >
       <div className="leaf-loft-frame">
         <div className="leaf-loft-room">
           <img
@@ -25,6 +25,8 @@ function HeaderBackdrop() {
             fetchPriority="low"
             decoding="async"
           />
+          <div className="leaf-loft-dusk" />
+          <div className="leaf-loft-sun" />
         </div>
       </div>
     </div>

@@ -4,6 +4,7 @@ import { menu } from "../data/site.js";
 import { routes } from "../data/routes.js";
 import { content } from "../content/index.js";
 import { asset } from "../lib/assets.js";
+import { useLoftLight } from "../lib/loftLight.js";
 import { identifyRoute, normalizePath } from "../lib/routing.js";
 import "../styles/home-loft.css";
 
@@ -15,7 +16,6 @@ const spots = {
 };
 const actions = menu.filter(({ key }) => Object.hasOwn(spots, key));
 const fallbackMs = 420;
-const lightKey = "leaf.loft.light";
 const reducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -45,32 +45,75 @@ if (typeof window !== "undefined" && window.navigation) {
   );
 }
 
-function Lighting({ lang, night, onChange }) {
+const lightModes = [
+  {
+    key: "auto",
+    el: "Αυτόματο",
+    en: "Auto",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 6.5V12l3.5 2" />
+      </>
+    ),
+  },
+  {
+    key: "day",
+    el: "Ημέρα",
+    en: "Day",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="4.3" />
+        <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5" />
+      </>
+    ),
+  },
+  {
+    key: "evening",
+    el: "Βράδυ",
+    en: "Evening",
+    icon: <path d="M21 13A9 9 0 1 1 11 3a7.1 7.1 0 0 0 10 10Z" />,
+  },
+];
+
+function Lighting({ lang, light }) {
   const greek = lang === "el";
+  const autoLabel = greek
+    ? "Αυτόματο με βάση την ανατολή και τη δύση στην Αθήνα"
+    : "Automatic, based on sunrise and sunset in Athens";
   return (
-    <button type="button" className="leaf-loft-light" onClick={onChange}>
-      <svg
-        viewBox="0 0 24 24"
-        width="19"
-        height="19"
-        stroke="currentColor"
-        fill="none"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        {night ? (
-          <>
-            <circle cx="12" cy="12" r="4.3" />
-            <path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.5 1.5m11.2 11.2 1.5 1.5m0-14.2-1.5 1.5M6.4 17.6l-1.5 1.5" />
-          </>
-        ) : (
-          <path d="M21 13A9 9 0 1 1 11 3a7.1 7.1 0 0 0 10 10Z" />
-        )}
-      </svg>
-      {night ? (greek ? "Ημέρα" : "Day") : greek ? "Βράδυ" : "Evening"}
-    </button>
+    <div
+      className="leaf-loft-light"
+      role="group"
+      aria-label={greek ? "Φωτισμός χώρου" : "Loft lighting"}
+    >
+      {lightModes.map(({ key, icon, [lang]: label }) => (
+        <button
+          key={key}
+          type="button"
+          data-mode={key}
+          aria-pressed={light.mode === key}
+          title={key === "auto" ? autoLabel : undefined}
+          aria-label={key === "auto" ? autoLabel : undefined}
+          onClick={() => light.choose(key)}
+        >
+          <svg
+            viewBox="0 0 24 24"
+            width="17"
+            height="17"
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            {icon}
+          </svg>
+          {label}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -78,8 +121,7 @@ function Loft({ lang, t }) {
   const navigate = useNavigate();
   const photo = useRef(null);
   const afterCommit = useRef(null);
-  const [night, setNight] = useState(null);
-  const [lightChanged, setLightChanged] = useState(false);
+  const light = useLoftLight();
   const [highlight, setHighlight] = useState(null);
   const [fallbackTarget, setFallbackTarget] = useState(null);
   const [returning, setReturning] = useState(null);
@@ -88,22 +130,7 @@ function Loft({ lang, t }) {
     const spot = returnSpot;
     returnSpot = null;
     if (spot && !reducedMotion()) setReturning(spot);
-    try {
-      setNight(sessionStorage.getItem(lightKey) === "evening");
-    } catch {
-      setNight(false);
-    }
   }, []);
-
-  function toggleLight() {
-    setLightChanged(true);
-    setNight(!night);
-    try {
-      sessionStorage.setItem(lightKey, night ? "day" : "evening");
-    } catch {
-      // Private browsing may disable storage. The switch still works.
-    }
-  }
 
   // BrowserRouter may commit on a later frame. Keep the old snapshot until
   // React has replaced the loft, so the two snapshots are never identical.
@@ -195,12 +222,13 @@ function Loft({ lang, t }) {
     <section
       className="leaf-loft"
       aria-labelledby="home-heading"
-      data-light={night ? "evening" : "day"}
-      data-light-changed={lightChanged || undefined}
+      data-light={light.phase}
+      data-light-changed={light.changed}
       data-entering={fallbackTarget || undefined}
       data-returning={returning || undefined}
       style={{
         "--travel": fallbackMs + "ms",
+        ...light.style,
         ...spots[fallbackTarget || returning],
       }}
       onPointerMove={pan}
@@ -233,6 +261,7 @@ function Loft({ lang, t }) {
               fetchPriority="high"
             />
             <div className="leaf-loft-dusk" />
+            <div className="leaf-loft-sun" />
             <div className="leaf-loft-lights" />
           </div>
           <nav
@@ -253,7 +282,7 @@ function Loft({ lang, t }) {
                 onClick={(event) => enter(event, key)}
               >
                 <span>
-                  {label} <span aria-hidden="true">→</span>
+                  {label} <span aria-hidden="true">↗</span>
                 </span>
                 <i aria-hidden="true" />
               </Link>
@@ -265,9 +294,7 @@ function Loft({ lang, t }) {
         <p>
           {t.tagline.lead} <em>{t.tagline.accent}</em>
         </p>
-        {night !== null && (
-          <Lighting lang={lang} night={night} onChange={toggleLight} />
-        )}
+        {light.mode && <Lighting lang={lang} light={light} />}
       </div>
     </section>
   );
