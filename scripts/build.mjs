@@ -46,12 +46,19 @@ try {
     pathToFileURL(path.join(serverOutput, "entry-server.js"))
   );
   const routes = getStaticRoutes();
+  const listingLinks = {};
   const writePage = async (file, html) => {
     await mkdir(path.dirname(file), { recursive: true });
     await writeFile(file, html);
   };
   for (const route of [...routes, { path: "/404/" }]) {
     const { html, meta } = renderRoute(route.path, config);
+    if (route.lang === "el" && route.pageKey.startsWith("property-")) {
+      // Imported listings can have a legacy page key. The public cover
+      // directory always uses the CRM property ID, even after a slug change.
+      const id = new URL(meta.image).pathname.match(/\/_crm\/([a-f0-9-]{36})\//i)?.[1];
+      if (id) listingLinks[id] = withBase(route.path, base);
+    }
     const page = template
       .replace('<html lang="el">', `<html lang="${meta.lang}">`)
       .replace("<!--app-head-->", renderSeoHead(meta))
@@ -92,6 +99,7 @@ try {
     path.join(dist, "robots.txt"),
     `User-agent: *\nAllow: /\nSitemap: ${absoluteUrl("/sitemap.xml", origin, base)}\n`,
   );
+  await writeFile(path.join(dist, "listing-links.json"), JSON.stringify(listingLinks));
   await writeFile(path.join(dist, "publication-status.json"), JSON.stringify({
     source: crmCatalog.enabled ? "crm" : "disabled",
     revision: crmCatalog.enabled ? crmCatalog.revision : null,
