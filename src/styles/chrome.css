@@ -373,6 +373,17 @@
     linear-gradient(98deg, #a6652829, transparent 50%);
   opacity: var(--loft-gold, 0);
 }
+.leaf-footer-surface {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 52%;
+  height: 100%;
+  z-index: 1;
+  mask-image: linear-gradient(90deg, transparent, #000 41%);
+}
+.leaf-footer-surface[data-ready] + .leaf-footer-leaf {
+  display: none;
+}
 .leaf-footer-leaf {
   position: absolute;
   top: 50%;
@@ -392,27 +403,6 @@
   .leaf-footer-invite[data-light-changed] .leaf-footer-atmosphere::before,
   .leaf-footer-invite[data-light-changed] .leaf-footer-atmosphere::after {
     transition: opacity 1.15s ease-in-out;
-  }
-  .leaf-footer-atmosphere[data-draw="waiting"] .leaf-footer-leaf {
-    visibility: hidden;
-  }
-  .leaf-footer-atmosphere[data-draw="active"] path {
-    stroke-dasharray: 1;
-    animation: leaf-footer-draw 2.45s var(--glide) both;
-  }
-  .leaf-footer-atmosphere[data-draw="active"] path:nth-child(2) {
-    animation-delay: 0.18s;
-  }
-  .leaf-footer-atmosphere[data-draw="active"] path:nth-child(3) {
-    animation-delay: 0.36s;
-  }
-}
-@keyframes leaf-footer-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
   }
 }
 .leaf-footer-contact-block {
@@ -489,15 +479,23 @@
   font-weight: 600;
   border-radius: 50px;
   border: 1px solid #fffdf680;
-  background: #0a211975;
+  background: linear-gradient(145deg, #214534, #102d23);
+  box-shadow:
+    0 3px 0 #031710,
+    0 8px 19px #06190f50,
+    inset 0 1px 5px #fff3;
   transition:
     background 0.26s,
     color 0.26s,
+    box-shadow 0.32s,
     border-color 0.26s,
     transform 0.32s var(--glide);
 }
 .leaf-footer-actions .leaf-footer-call {
   background: var(--ivory);
+  box-shadow:
+    0 3px 0 #b8ac84,
+    0 9px 22px #041e176b;
   color: var(--pine);
   border-color: transparent;
   font-variant-numeric: tabular-nums;
@@ -510,7 +508,14 @@
   background: var(--gold);
   border-color: transparent;
   color: var(--pine);
-  transform: translateY(-2px);
+  box-shadow:
+    0 4px 0 #b19d62,
+    0 14px 21px #041e1785;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .leaf-footer-actions a:is(:hover, :focus-visible) {
+    transform: perspective(500px) translateY(-4px) rotateX(-7deg);
+  }
 }
 .leaf-footer-mail {
   min-height: 44px;
@@ -891,6 +896,10 @@
   }
 }
 @media (max-width: 720px) {
+  .leaf-footer-surface {
+    opacity: 0.7;
+    mask-image: linear-gradient(90deg, transparent 15%, #000 85%);
+  }
   .leaf-footer-leaf {
     width: clamp(300px, 62vw, 430px);
     right: -22%;

@@ -39,6 +39,19 @@ export function Header({ lang, pageKey, activePage = pageKey }) {
   const navigationId = useId();
   const toggle = useRef(null);
   const el = lang === "el";
+  function reflect(event) {
+    if (
+      event.pointerType !== "mouse" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    const row = event.currentTarget;
+    const bounds = row.getBoundingClientRect();
+    row.style.setProperty(
+      "--reflection",
+      ((100 * (event.clientX - bounds.left)) / bounds.width).toFixed(1) + "%",
+    );
+  }
   function handleKeyDown(event) {
     if (event.key === "Escape" && open) {
       setOpen(false);
@@ -80,7 +93,13 @@ export function Header({ lang, pageKey, activePage = pageKey }) {
           </nav>
         </div>
       </div>
-      <div className="leaf-header-row">
+      <div
+        className="leaf-header-row"
+        onPointerMove={reflect}
+        onPointerLeave={(event) =>
+          event.currentTarget.style.removeProperty("--reflection")
+        }
+      >
         <div className="leaf-header-inner">
           <MenuLink
             className="leaf-brand"

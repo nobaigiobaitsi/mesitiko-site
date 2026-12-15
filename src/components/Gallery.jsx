@@ -167,7 +167,10 @@ function movePhoto(trigger, stage, closing) {
 export function Gallery({ photos, lang, title }) {
   const el = lang === "el";
   const count = photos.length;
-  const [selected, setSelected] = useState(0);
+  const [{ index: selected, direction }, setSelection] = useState({
+    index: 0,
+    direction: 1,
+  });
   const [frame, setFrame] = useState({ current: 0 });
   const [open, setOpen] = useState(false);
   const [zoom, setZoom] = useState(false);
@@ -190,6 +193,7 @@ export function Gallery({ photos, lang, title }) {
       if (!cancelled)
         setFrame({
           current: selected,
+          direction,
           previous: error || failed || reduceMotion() ? undefined : current,
           failed: error,
         });
@@ -207,7 +211,7 @@ export function Gallery({ photos, lang, title }) {
     return () => {
       cancelled = true;
     };
-  }, [busy, current, failed, selected, source]);
+  }, [busy, current, direction, failed, selected, source]);
 
   useLayoutEffect(() => {
     const surface = open ? stage.current : trigger.current;
@@ -264,7 +268,12 @@ export function Gallery({ photos, lang, title }) {
 
   function pick(index) {
     setZoom(false);
-    setSelected((index + count) % count);
+    // Keep the intended direction even when crossing the first/last photo.
+    if (index !== selected && count > 1)
+      setSelection({
+        index: (index + count) % count,
+        direction: index < selected ? -1 : 1,
+      });
   }
   function toggleZoom(event) {
     if (failed || busy) return;
@@ -443,6 +452,7 @@ export function Gallery({ photos, lang, title }) {
           <button
             type="button"
             className="lpd-gallery-open"
+            style={{ "--slide-dir": frame.direction }}
             ref={trigger}
             aria-label={
               el
@@ -522,6 +532,7 @@ export function Gallery({ photos, lang, title }) {
               <button
                 type="button"
                 className="lpd-cinema-stage"
+                style={{ "--slide-dir": frame.direction }}
                 ref={stage}
                 aria-label={zoomLabel}
                 aria-busy={busy}

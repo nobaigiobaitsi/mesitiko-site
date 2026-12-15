@@ -119,7 +119,7 @@ function Lighting({ lang, light }) {
 
 function Loft({ lang, t }) {
   const navigate = useNavigate();
-  const photo = useRef(null);
+  const room = useRef(null);
   const afterCommit = useRef(null);
   const light = useLoftLight();
   const [highlight, setHighlight] = useState(null);
@@ -205,17 +205,19 @@ function Loft({ lang, t }) {
   }
 
   function pan(event) {
-    if (event.pointerType !== "mouse" || fallbackTarget) return;
+    if (event.pointerType !== "mouse" || fallbackTarget || reducedMotion())
+      return;
     const bounds = event.currentTarget.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width;
-    const y = (event.clientY - bounds.top) / bounds.height;
-    photo.current.style.setProperty("--pan-x", (0.5 - x) * 1.6 + "%");
-    photo.current.style.setProperty("--pan-y", (0.5 - y) * 1.6 + "%");
+    // The room and the three markers respond at different depths.
+    const x = (2 * (event.clientX - bounds.left)) / bounds.width - 1;
+    const y = (2 * (event.clientY - bounds.top)) / bounds.height - 1;
+    room.current.style.setProperty("--look-x", x.toFixed(3));
+    room.current.style.setProperty("--look-y", y.toFixed(3));
   }
 
   function center() {
-    photo.current.style.removeProperty("--pan-x");
-    photo.current.style.removeProperty("--pan-y");
+    room.current.style.removeProperty("--look-x");
+    room.current.style.removeProperty("--look-y");
   }
 
   return (
@@ -244,10 +246,9 @@ function Loft({ lang, t }) {
         {t.heading}
       </h1>
       <div className="leaf-loft-frame">
-        <div className="leaf-loft-room">
+        <div className="leaf-loft-room" ref={room}>
           <div
             className="leaf-loft-photo"
-            ref={photo}
             aria-hidden="true"
             onAnimationEnd={(event) => {
               if (event.animationName === "leaf-pull-back") setReturning(null);

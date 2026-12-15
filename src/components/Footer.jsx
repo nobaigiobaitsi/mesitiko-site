@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { useAthensClock, useLoftLight } from "../lib/loftLight.js";
+import { attachFooterLeaf } from "../lib/footerLeaf.js";
 import { asset } from "../lib/assets.js";
 import { MenuLink } from "./MenuLink.jsx";
 import { site, menu } from "../data/site.js";
@@ -48,32 +49,10 @@ function AthensTime({ el }) {
 
 function FooterLeaf() {
   const artwork = useRef(null);
-  useEffect(() => {
-    const node = artwork.current;
-    if (
-      !window.IntersectionObserver ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    node.dataset.draw = "waiting";
-    const observer = new IntersectionObserver(
-      (entries) => {
-        // Reset only once the entire invitation is out of view.
-        for (const entry of entries) {
-          if (entry.intersectionRatio >= 0.12) node.dataset.draw = "active";
-          else if (!entry.isIntersecting) node.dataset.draw = "waiting";
-        }
-      },
-      { threshold: [0, 0.12] },
-    );
-    observer.observe(node);
-    return () => {
-      observer.disconnect();
-      delete node.dataset.draw;
-    };
-  }, []);
+  useEffect(() => attachFooterLeaf(artwork.current), []);
   return (
-    <div className="leaf-footer-atmosphere" aria-hidden="true" ref={artwork}>
+    <div className="leaf-footer-atmosphere" aria-hidden="true">
+      <canvas className="leaf-footer-surface" ref={artwork} />
       <svg
         className="leaf-footer-leaf"
         viewBox="0 0 560 520"
