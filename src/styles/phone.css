@@ -100,6 +100,7 @@
   }
   .lp-scene .leaf-loft-photo {
     width: max(108%, 179.18cqh);
+    overflow: hidden;
     height: auto;
     aspect-ratio: 1600/893;
     top: 50%;
@@ -110,26 +111,114 @@
   }
   .lp-scene .leaf-loft-photo img {
     object-fit: cover;
+    filter: brightness(1.115) contrast(0.94) saturate(1.035);
+  }
+  /* Keep the light attached to the original photo when it crops or scrolls. */
+  .lp-skylight {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+      ellipse 23% 43% at center,
+      #fff8df5c,
+      #ffeac529 39%,
+      #fff4d810 63%,
+      transparent 85%
+    );
+    opacity: var(--lp-glass);
+    transform: translate3d(calc(var(--lp-x) - 50%), calc(var(--lp-h) - 50%), 0);
+    mix-blend-mode: screen;
+  }
+  .lp-scene .leaf-loft-sun::before {
+    background:
+      radial-gradient(ellipse 20% 27% at 39% 28%, #ffdfad94, transparent 80%),
+      linear-gradient(127deg, #fbd2b03a, #ffe7c419 45%, #bedcff20 75%);
+    mix-blend-mode: screen;
+  }
+  .lp-scene .leaf-loft-sun::after {
+    background:
+      radial-gradient(
+        ellipse 15% 23% at 58% 51%,
+        #fff2bd99,
+        #ffae4742 42%,
+        transparent 88%
+      ),
+      linear-gradient(124deg, transparent 23%, #ffc4682a 52%, transparent 67%),
+      linear-gradient(172deg, #ffae4826, transparent 74%);
+    mix-blend-mode: screen;
+  }
+  .lp-scene .leaf-loft-photo::after {
+    background: linear-gradient(
+      167deg,
+      #ffdaba,
+      #ffe2ae 48%,
+      #ffecd3 70%,
+      #ffe4b6
+    );
+  }
+  /* Warm indirect light under the mezzanine and over the table. */
+  .lp-scene .leaf-loft-lights {
+    background:
+      radial-gradient(
+        ellipse 13% 17% at 42% 54%,
+        #ffbf6666,
+        #ffb85b29 48%,
+        transparent 85%
+      ),
+      radial-gradient(ellipse 16% 19% at 49% 68%, #ffc58038, transparent 78%),
+      radial-gradient(ellipse 7% 21% at 32% 57%, #ffb56642, transparent 86%),
+      radial-gradient(ellipse 16% 18% at 60% 41%, #ffbd7838, transparent 90%);
+  }
+  .lp-scene .leaf-loft-lights::before {
+    box-shadow:
+      0 0 5px 1px #ffbf67,
+      0 4px 19px 6px #ff9a426b;
+  }
+  .lp-scene .leaf-loft-dusk::before {
+    background: linear-gradient(176deg, #1d3466, #5875a8 17%, #e0a07e 37%);
+  }
+  .lp-scene .leaf-loft-dusk::after {
+    background: linear-gradient(#1b3462 29%, #426496 52%, #b39382 66%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lp-loft {
+      --lp-fade: 1.08s;
+      --lp-bloom: 1.32s;
+      --lp-ease: cubic-bezier(0.36, 0.04, 0.2, 1);
+    }
+    .lp-loft[data-scrubbing] {
+      --lp-fade: 0.14s;
+      --lp-bloom: 0.19s;
+      --lp-ease: ease-out;
+    }
+    .lp-skylight {
+      transition:
+        opacity var(--lp-fade) var(--lp-ease),
+        transform var(--lp-fade) var(--lp-ease);
+    }
+    .lp-scene .leaf-loft-dusk,
+    .lp-scene .leaf-loft-sun::before,
+    .lp-scene .leaf-loft-sun::after,
+    .lp-scene .leaf-loft-photo::after {
+      transition: opacity var(--lp-fade) var(--lp-ease);
+    }
+    .lp-scene .leaf-loft-lights {
+      transition: opacity var(--lp-bloom) var(--lp-ease);
+    }
   }
   .lp-scene::after {
     content: "";
     position: absolute;
     inset: 0;
-    background:
-      linear-gradient(
-        180deg,
-        #061e18ef,
-        #08241c40 22%,
-        transparent 42%,
-        #0a211b20 53%,
-        #0a211b97 70%,
-        #0d2b22 99%
-      ),
-      radial-gradient(
-        ellipse at var(--lp-sun) 36%,
-        rgba(255, 215, 146, calc((1 - var(--loft-shade, 0)) * 0.2)),
-        transparent 39%
-      );
+    background: linear-gradient(
+      180deg,
+      #061e18ed,
+      #08241c90 8%,
+      #08241c14 21%,
+      transparent 36%,
+      transparent 56%,
+      #0a211b78 70%,
+      #0d2b22 99%
+    );
   }
   .lp-tagline {
     margin: 0 0 12px;

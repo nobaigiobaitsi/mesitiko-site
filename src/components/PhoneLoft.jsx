@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { routes } from "../data/routes.js";
 import { asset } from "../lib/assets.js";
-import { athensLight, useAthensClock } from "../lib/loftLight.js";
+import { useAthensClock } from "../lib/loftLight.js";
+import { phoneLight } from "../lib/phoneLight.js";
 
 const icons = {
   buy: "M2 11l10-8 10 8M5 9v12h5v-7h4v7h5V9",
@@ -54,19 +55,24 @@ function initialTime() {
 
 export function PhoneLoft({ lang, t }) {
   const el = lang === "el";
-  const now = useAthensClock();
+  // The shared clock starts after mount. Avoid fading up from a false midnight.
+  const [firstMinute] = useState(() => Math.floor(Date.now() / 60000) * 60000);
+  const now = useAthensClock() ?? firstMinute;
   const [manual, setManual] = useState(initialTime);
+  const [scrubbing, setScrubbing] = useState(false);
   const scene = useRef(null);
   const drag = useRef(null);
-  const [hh, mm] = clock
-    .format(now ?? 0)
-    .split(":")
-    .map(Number);
+  const [hh, mm] = clock.format(now).split(":").map(Number);
   const local = hh * 60 + mm;
   const time = manual ?? local;
   const stamp = pad(Math.floor(time / 60)) + ":" + pad(time % 60);
   // Use the site's seasonal sunrise and sunset for the chosen Athens time.
-  const light = athensLight((now ?? 0) + (time - local) * 60000);
+  const light = phoneLight(now + (time - local) * 60000);
+
+  function choose(minutes, direct = false) {
+    setScrubbing(direct);
+    setManual(minutes);
+  }
 
   useEffect(() => {
     try {
@@ -117,24 +123,16 @@ export function PhoneLoft({ lang, t }) {
     if (from?.id !== event.pointerId) return;
     const dx = event.clientX - from.x;
     if (Math.abs(dx) < Math.max(8, Math.abs(event.clientY - from.y))) return;
-    setManual(
-      limit(
-        Math.round(
-          (from.time + (dx * (max - min)) / event.currentTarget.clientWidth) /
-            5,
-        ) * 5,
-      ),
-    );
+    const change = (dx * (max - min)) / event.currentTarget.clientWidth;
+    choose(limit(Math.round(from.time + change)), true);
   }
   return (
     <section
       className="lp-loft"
       aria-labelledby="home-heading"
       data-light={light.phase}
-      style={{
-        ...light.style,
-        "--lp-sun": ((limit(time) - min) / (max - min)) * 100 + "%",
-      }}
+      data-scrubbing={scrubbing || undefined}
+      style={light.style}
     >
       <h1 id="home-heading" className="leaf-visually-hidden">
         {t.heading}
@@ -159,6 +157,7 @@ export function PhoneLoft({ lang, t }) {
             fetchPriority="high"
           />
           <div className="leaf-loft-dusk" />
+          <div className="lp-skylight" />
           <div className="leaf-loft-sun" />
           <div className="leaf-loft-lights" />
         </div>
@@ -175,7 +174,7 @@ export function PhoneLoft({ lang, t }) {
           <button
             type="button"
             aria-pressed={manual === null}
-            onClick={() => setManual(null)}
+            onClick={() => choose(null)}
           >
             {el ? "Τοπική ώρα" : "Local time"}
           </button>
@@ -184,7 +183,7 @@ export function PhoneLoft({ lang, t }) {
           <button
             type="button"
             aria-label={el ? "Ημέρα" : "Day"}
-            onClick={() => setManual(720)}
+            onClick={() => choose(720)}
           >
             <LoftIcon name="sun" />
           </button>
@@ -197,12 +196,12 @@ export function PhoneLoft({ lang, t }) {
             value={limit(time)}
             aria-valuetext={stamp}
             aria-label={el ? "Ώρα φωτισμού του χώρου" : "Loft lighting time"}
-            onChange={(event) => setManual(event.target.valueAsNumber)}
+            onChange={(event) => choose(event.target.valueAsNumber, true)}
           />
           <button
             type="button"
             aria-label={el ? "Βράδυ" : "Evening"}
-            onClick={() => setManual(max)}
+            onClick={() => choose(max)}
           >
             <LoftIcon name="moon" />
           </button>
