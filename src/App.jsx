@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useEffectEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { Header } from "./components/Header.jsx";
 import { Footer } from "./components/Footer.jsx";
@@ -15,6 +15,7 @@ import { Property } from "./pages/Property.jsx";
 import { routes } from "./data/routes.js";
 import { identifyRoute, normalizePath } from "./lib/routing.js";
 import { getSeo } from "./lib/seo.js";
+import { isPhone, resultsPosition } from "./lib/phone.js";
 
 const pages = {
   home: Home,
@@ -36,10 +37,13 @@ export function App() {
   const route = identifyRoute(location.pathname);
   const { pageKey, lang, property, activePage } = route;
   const Page = pages[pageKey];
+  const restoreResults = useEffectEvent(() => resultsPosition(location));
   useEffect(() => {
     if (pageKey !== "404" && normalizePath(location.pathname) !== route.path)
       navigate(route.path, { replace: true });
-    window.scrollTo(0, 0);
+    const listing = pageKey === "buy" || pageKey === "rent";
+    const top = listing && isPhone() ? restoreResults() : 0;
+    window.scrollTo(0, top);
   }, [location.pathname, navigate, pageKey, route.path]);
   return (
     <>

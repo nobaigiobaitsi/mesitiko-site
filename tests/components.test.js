@@ -53,6 +53,24 @@ const render = (Component, props) =>
     ),
   );
 
+test("Phone card opens the full localized property, with all CRM facts and amenities intact", () => {
+  for (const lang of ["el", "en"]) {
+    const listing = structuredClone(properties[0]);
+    Object.assign(listing.locales[lang], {
+      features: ["Garden", "Pool"],
+      description: "Full description from listing",
+    });
+    const card = render(PropertyCard, { property: listing, lang, phone: true });
+    assert.ok(card.includes('class="lp-photo-link"'));
+    assert.ok(card.includes(listing.locales[lang].path));
+    const detail = render(Property, { property: listing, lang });
+    for (const value of ["Garden", "Pool", "Full description from listing", "1985", "lpd-facts", "leaf-form-wrap--appointment"])
+      assert.ok(detail.includes(value), value);
+    assert.ok(!detail.includes('class="lp-contact"'));
+    assert.ok(!render(PropertyCard, { property: listing, lang }).includes('class="lp-save"'));
+  }
+});
+
 test("Editing the canonical room count changes both rendered components", () => {
   const edited = { ...properties[0], rooms: 4 };
   const card = render(PropertyCard, { property: edited, lang: "en" });

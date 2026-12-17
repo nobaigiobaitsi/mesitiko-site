@@ -1,4 +1,4 @@
-import { propertyMapUrl } from "../lib/maps.js";
+import { propertyMapUrl, publicArea } from "../lib/maps.js";
 import { Link, useLocation } from "react-router-dom";
 import { ContactForm } from "../components/ContactForm.jsx";
 import { Gallery } from "../components/Gallery.jsx";
@@ -12,20 +12,17 @@ import {
   propertyStatus,
 } from "../lib/listings.js";
 import { propertySection, normalizePath } from "../lib/routing.js";
+import { usePhone } from "../lib/phone.js";
+import { PhoneContact } from "../components/PhoneContact.jsx";
+import { SaveProperty } from "../components/PhoneFavorites.jsx";
 
 export function Property({ property, lang }) {
+  const phone = usePhone();
   const data = property.locales[lang];
   const features = (data.features || []).filter((feature) => feature.trim());
   const el = lang === "el";
   const { mapArea } = property;
-  const area =
-    Number.isFinite(mapArea?.lat) &&
-    Math.abs(mapArea.lat) <= 85 &&
-    Number.isFinite(mapArea.lng) &&
-    Math.abs(mapArea.lng) <= 180 &&
-    [200, 300, 500, 1000].includes(mapArea.radius)
-      ? mapArea
-      : null;
+  const area = publicArea(mapArea);
   const mapUrl =
     mapArea === undefined ? propertyMapUrl(property.mapUrl, lang) : null;
   const location =
@@ -51,9 +48,10 @@ export function Property({ property, lang }) {
         <Link to={routes.home[lang]}>{el ? "Αρχική" : "Home"}</Link> /{" "}
         <Link to={section.path}>{section.label}</Link> / {data.title}
       </nav>
-      <Link className="lpd-back" to={backPath}>
+      <Link className="lpd-back" to={backPath} state={phone && state?.resultsKey ? {resultsKey: state.resultsKey} : undefined}>
         {el ? "← Πίσω στα Ακίνητα" : "← Back to Properties"}
       </Link>
+      {phone && <SaveProperty property={property} lang={lang} />}
       <div className="lpd-layout">
         <div className="lpd-left-col">
           <div className="lpd-photo-col">
@@ -179,6 +177,7 @@ export function Property({ property, lang }) {
           </div>
         </div>
       </div>
+      {phone && <PhoneContact property={property} lang={lang} />}
     </div>
   );
 }

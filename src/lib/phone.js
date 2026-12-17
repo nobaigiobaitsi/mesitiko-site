@@ -1,0 +1,41 @@
+import { useSyncExternalStore } from "react";
+
+// Keep this in sync with phone.css. A short landscape window on a computer
+// must continue to use the desktop layout.
+const query =
+  "(max-width: 650px), (pointer: coarse) and (max-width: 960px) and (max-height: 500px)";
+export function isPhone() {
+  return window.matchMedia(query).matches;
+}
+function subscribe(notify) {
+  const view = window.matchMedia(query);
+  view.addEventListener("change", notify);
+  return () => view.removeEventListener("change", notify);
+}
+export function usePhone() {
+  return useSyncExternalStore(subscribe, isPhone, () => false);
+}
+
+// Preserve only positions from this tab and only for the exact results entry.
+const positions = new Map();
+export function rememberResults(key) {
+  positions.set(key, window.scrollY);
+  if (positions.size > 30) positions.delete(positions.keys().next().value);
+}
+export function resultsPosition(location) {
+  return (
+    positions.get(location.key) ??
+    positions.get(location.state?.resultsKey) ??
+    0
+  );
+}
+
+export function whatsappLink(base, ref, url, lang) {
+  const intro =
+    lang === "el"
+      ? "Καλησπέρα σας! Θα ήθελα πληροφορίες για το ακίνητο"
+      : "Hello! I would like more information about property";
+  const link = new URL(base);
+  link.searchParams.set("text", `${intro} ${ref}.\n${url}`);
+  return link.href;
+}

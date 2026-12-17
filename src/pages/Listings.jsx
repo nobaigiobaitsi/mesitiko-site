@@ -1,4 +1,4 @@
-import { useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { properties } from "../data/properties.js";
 import { routes } from "../data/routes.js";
@@ -6,6 +6,9 @@ import { site } from "../data/site.js";
 import { MunicipalitySelect } from "../components/MunicipalitySelect.jsx";
 import { municipalityById } from "../data/municipalities.js";
 import { PropertyCard } from "../components/PropertyCard.jsx";
+import { PhoneSheet } from "../components/PhoneSheet.jsx";
+import { ResultsMap } from "../components/ResultsMap.jsx";
+import { usePhone } from "../lib/phone.js";
 import {
   emptySearch,
   listingMunicipality,
@@ -59,9 +62,13 @@ export function Listings({ lang, transaction = "buy" }) {
   );
 }
 function Catalog({ lang, transaction, search, onChange }) {
+  const phone = usePhone();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [params, setParams] = useSearchParams();
+  const mapView = phone && params.get("view") === "map";
   const el = lang === "el";
   const t = (gr, en) => (el ? gr : en);
-  const active = readSearch(search);
+  const active = useMemo(() => readSearch(search), [search]);
   const [draft, setDraft] = useState(active);
   const [error, setError] = useState(false);
   const set = (key, value) => {
@@ -71,14 +78,24 @@ function Catalog({ lang, transaction, search, onChange }) {
   const catalog = properties.filter(
     (p) => p.transaction === transaction && p.status !== "hidden",
   );
-  const availableIds = new Set(catalog
-    .filter((p) => draft.includeClosed || !["sold", "rented"].includes(p.status))
-    .map((p) => listingMunicipality(p)?.id).filter(Boolean));
+  const availableIds = new Set(
+    catalog
+      .filter(
+        (p) => draft.includeClosed || !["sold", "rented"].includes(p.status),
+      )
+      .map((p) => listingMunicipality(p)?.id)
+      .filter(Boolean),
+  );
   const types = [...new Set(catalog.map((p) => p.type))].map((key) => [
     key,
-    typeNames[key]?.[el ? 0 : 1] || key,
+    phone && key === "mezoneta"
+      ? t("Μεζονέτα", "Maisonette")
+      : typeNames[key]?.[el ? 0 : 1] || key,
   ]);
-  const results = searchCatalog(properties, active, transaction);
+  const results = useMemo(
+    () => searchCatalog(properties, active, transaction),
+    [active, transaction],
+  );
   const typeLabel = (value) =>
     types.find(([key]) => key === value)?.[1] || value;
   const chipLabels = {
@@ -108,6 +125,7 @@ function Catalog({ lang, transaction, search, onChange }) {
       setError(true);
       return;
     }
+    setFiltersOpen(false);
     onChange(draft);
   }
   function numberInput(key, label, placeholder) {
@@ -127,6 +145,181 @@ function Catalog({ lang, transaction, search, onChange }) {
       </label>
     );
   }
+  const count =
+    phone && filtersOpen
+      ? searchCatalog(catalog, draft, transaction).length
+      : 0;
+  const form = (
+    <form onSubmit={submit}>
+      <div className="lpl-primary-fields">
+        <div className="lpl-field">
+          <label htmlFor="search-municipality">
+            {t("Περιοχή (δήμος)", "Municipality")}
+          </label>
+          <MunicipalitySelect
+            id="search-municipality"
+            label={t("Περιοχή (δήμος)", "Municipality")}
+            lang={lang}
+            value={draft.area === "all" ? "" : draft.area}
+            availableIds={availableIds}
+            onChange={(id) => set("area", id || "all")}
+          />
+        </div>
+        <label className="lpl-field">
+          <span>{t("Τύπος ακινήτου", "Property type")}</span>
+          <select
+            value={draft.type}
+            onChange={(event) => set("type", event.target.value)}
+          >
+            <option value="all">
+              {t("Όλοι οι τύποι", "All property types")}
+            </option>
+            {!types.some(([key]) => key === draft.type) &&
+              draft.type !== "all" && (
+                <option value={draft.type}>{draft.type}</option>
+              )}
+            {types.map(([value, label]) => (
+              <option key={value} value={value}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
+        {numberInput("minPrice", t("Τιμή από (€)", "Min. price (€)"), "0")}
+        {numberInput(
+          "maxPrice",
+          t("Τιμή έως (€)", "Max. price (€)"),
+          t("Χωρίς όριο", "No limit"),
+        )}
+        {!phone && (
+          <button className="lpl-submit" type="submit">
+            <SearchIcon />
+            {t("Αναζήτηση", "Search")}
+          </button>
+        )}
+      </div>
+      <div className="lpl-secondary-fields">
+        <label className="lpl-keyword">
+          <SearchIcon />
+          <span className="lpl-sr-only">
+            {t(
+              "Λέξη-κλειδί ή κωδικός ακινήτου",
+              "Keyword or property reference",
+            )}
+          </span>
+          <input
+            type="search"
+            value={draft.q}
+            maxLength={160}
+            onChange={(event) => set("q", event.target.value)}
+            placeholder={t(
+              "Λέξη-κλειδί ή κωδικός ακινήτου",
+              "Keyword or property reference",
+            )}
+          />
+        </label>
+        {(!phone || transaction === "rent") && (
+          <span className="lpl-search-note">
+            {transaction === "rent"
+              ? t(
+                  "Οι τιμές αφορούν μηνιαίο μίσθωμα.",
+                  "Prices are monthly rent.",
+                )
+              : t(
+                  "Προσαρμόστε τα κριτήρια και πατήστε Αναζήτηση.",
+                  "Set your criteria, then select Search.",
+                )}
+          </span>
+        )}
+      </div>
+      <details className="lpl-more" open={advanced || undefined}>
+        <summary>
+          {t("Περισσότερα φίλτρα", "More filters")}{" "}
+          <span aria-hidden="true">＋</span>
+        </summary>
+        <div className="lpl-advanced">
+          {numberInput(
+            "minSqm",
+            t("Επιφάνεια από (τ.μ.)", "Min. area (m²)"),
+            "0",
+          )}
+          {numberInput(
+            "maxSqm",
+            t("Επιφάνεια έως (τ.μ.)", "Max. area (m²)"),
+            t("Χωρίς όριο", "No limit"),
+          )}
+          <label className="lpl-field">
+            <span>{t("Υπνοδωμάτια", "Bedrooms")}</span>
+            <select
+              value={draft.rooms}
+              onChange={(event) => set("rooms", event.target.value)}
+            >
+              <option value="">
+                {t("Οποιοσδήποτε αριθμός", "Any number")}
+              </option>
+              {[
+                "1",
+                "2",
+                "3",
+                "4",
+                "5",
+                ...(!["", "1", "2", "3", "4", "5"].includes(draft.rooms)
+                  ? [draft.rooms]
+                  : []),
+              ].map((n) => (
+                <option key={n} value={n}>
+                  {n}+
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="lpl-checkbox">
+            <input
+              type="checkbox"
+              checked={draft.includeClosed}
+              onChange={(event) => set("includeClosed", event.target.checked)}
+            />
+            <span>
+              {t(
+                "Εμφάνιση και πωλημένων / ενοικιασμένων",
+                "Include sold / rented properties",
+              )}
+            </span>
+          </label>
+        </div>
+      </details>
+      {error && (
+        <p className="lpl-error" role="alert">
+          {t(
+            "Το «από» δεν μπορεί να είναι μεγαλύτερο από το «έως». Ελέγξτε την τιμή και την επιφάνεια.",
+            "Minimum values cannot exceed maximum values. Check price and floor area.",
+          )}
+        </p>
+      )}
+      {phone && (
+        <div className="lp-apply">
+          <button
+            type="button"
+            onClick={() => {
+              setError(false);
+              setDraft({ ...emptySearch, sort: active.sort });
+            }}
+          >
+            {t("Καθαρισμός", "Clear")}
+          </button>
+          <button type="submit" className="lpl-submit" aria-live="polite">
+            {rangeError(draft)
+              ? t("Έλεγχος τιμών", "Check values")
+              : count === 0
+                ? t("Χωρίς αποτελέσματα", "No matches")
+                : count === 1
+                  ? t("Δείτε 1 ακίνητο", "Show 1 property")
+                  : t(`Δείτε ${count} ακίνητα`, `Show ${count} properties`)}
+          </button>
+        </div>
+      )}
+    </form>
+  );
   return (
     <div className="lpl-wrap">
       <header className="lpl-hero">
@@ -171,149 +364,51 @@ function Catalog({ lang, transaction, search, onChange }) {
             {t("Ενοικίαση", "Rent")}
           </Link>
         </nav>
-        <form onSubmit={submit}>
-          <div className="lpl-primary-fields">
-            <div className="lpl-field">
-              <label htmlFor="search-municipality">{t("Περιοχή (δήμος)", "Municipality")}</label>
-              <MunicipalitySelect
-                id="search-municipality"
-                label={t("Περιοχή (δήμος)", "Municipality")}
-                lang={lang}
-                value={draft.area === "all" ? "" : draft.area}
-                availableIds={availableIds}
-                onChange={(id) => set("area", id || "all")}
-              />
-            </div>
-            <label className="lpl-field">
-              <span>{t("Τύπος ακινήτου", "Property type")}</span>
-              <select
-                value={draft.type}
-                onChange={(event) => set("type", event.target.value)}
+        {phone ? (
+          <>
+            <button
+              type="button"
+              className="lp-filter"
+              aria-haspopup="dialog"
+              onClick={() => {
+                setDraft(active);
+                setError(false);
+                setFiltersOpen(true);
+              }}
+            >
+              <svg
+                width="18"
+                height="18"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                aria-hidden="true"
               >
-                <option value="all">
-                  {t("Όλοι οι τύποι", "All property types")}
-                </option>
-                {!types.some(([key]) => key === draft.type) &&
-                  draft.type !== "all" && (
-                    <option value={draft.type}>{draft.type}</option>
-                  )}
-                {types.map(([value, label]) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {numberInput("minPrice", t("Τιμή από (€)", "Min. price (€)"), "0")}
-            {numberInput(
-              "maxPrice",
-              t("Τιμή έως (€)", "Max. price (€)"),
-              t("Χωρίς όριο", "No limit"),
-            )}
-            <button className="lpl-submit" type="submit">
-              <SearchIcon />
-              {t("Αναζήτηση", "Search")}
+                <path d="M3 7h4m4 0h10M3 17h10m4 0h4" />
+                <circle cx="9" cy="7" r="2" />
+                <circle cx="15" cy="17" r="2" />
+              </svg>
+              {t("Φίλτρα", "Filters")}
+              {chips.length > 0 && " · " + chips.length}
             </button>
-          </div>
-          <div className="lpl-secondary-fields">
-            <label className="lpl-keyword">
-              <SearchIcon />
-              <span className="lpl-sr-only">
-                {t(
-                  "Λέξη-κλειδί ή κωδικός ακινήτου",
-                  "Keyword or property reference",
-                )}
-              </span>
-              <input
-                type="search"
-                value={draft.q}
-                maxLength={160}
-                onChange={(event) => set("q", event.target.value)}
-                placeholder={t(
-                  "Λέξη-κλειδί ή κωδικός ακινήτου",
-                  "Keyword or property reference",
-                )}
-              />
-            </label>
-            <span className="lpl-search-note">
-              {transaction === "rent"
-                ? t(
-                    "Οι τιμές αφορούν μηνιαίο μίσθωμα.",
-                    "Prices are monthly rent.",
-                  )
-                : t(
-                    "Προσαρμόστε τα κριτήρια και πατήστε Αναζήτηση.",
-                    "Set your criteria, then select Search.",
-                  )}
-            </span>
-          </div>
-          <details className="lpl-more" open={advanced || undefined}>
-            <summary>
-              {t("Περισσότερα φίλτρα", "More filters")}{" "}
-              <span aria-hidden="true">＋</span>
-            </summary>
-            <div className="lpl-advanced">
-              {numberInput(
-                "minSqm",
-                t("Επιφάνεια από (τ.μ.)", "Min. area (m²)"),
-                "0",
-              )}
-              {numberInput(
-                "maxSqm",
-                t("Επιφάνεια έως (τ.μ.)", "Max. area (m²)"),
-                t("Χωρίς όριο", "No limit"),
-              )}
-              <label className="lpl-field">
-                <span>{t("Υπνοδωμάτια", "Bedrooms")}</span>
-                <select
-                  value={draft.rooms}
-                  onChange={(event) => set("rooms", event.target.value)}
-                >
-                  <option value="">
-                    {t("Οποιοσδήποτε αριθμός", "Any number")}
-                  </option>
-                  {[
-                    "1",
-                    "2",
-                    "3",
-                    "4",
-                    "5",
-                    ...(!["", "1", "2", "3", "4", "5"].includes(draft.rooms)
-                      ? [draft.rooms]
-                      : []),
-                  ].map((n) => (
-                    <option key={n} value={n}>
-                      {n}+
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="lpl-checkbox">
-                <input
-                  type="checkbox"
-                  checked={draft.includeClosed}
-                  onChange={(event) =>
-                    set("includeClosed", event.target.checked)
-                  }
-                />
-                <span>
-                  {t(
-                    "Εμφάνιση και πωλημένων / ενοικιασμένων",
-                    "Include sold / rented properties",
-                  )}
-                </span>
-              </label>
-            </div>
-          </details>
-          {error && (
-            <p className="lpl-error" role="alert">
-              {t(
-                "Το «από» δεν μπορεί να είναι μεγαλύτερο από το «έως». Ελέγξτε την τιμή και την επιφάνεια.",
-                "Minimum values cannot exceed maximum values. Check price and floor area.",
-              )}
-            </p>
-          )}
-        </form>
+            {filtersOpen && (
+              <PhoneSheet
+                lang={lang}
+                title={t("Φίλτρα", "Filters")}
+                onDismiss={() => {
+                  setFiltersOpen(false);
+                  setDraft(active);
+                  setError(false);
+                }}
+              >
+                {form}
+              </PhoneSheet>
+            )}
+          </>
+        ) : (
+          form
+        )}
       </section>
       <section
         className="lpl-results"
@@ -344,6 +439,38 @@ function Catalog({ lang, transaction, search, onChange }) {
                   )}
             </p>
           </div>
+          {phone && results.length > 0 && (
+            <button
+              className="lp-map-toggle"
+              type="button"
+              aria-pressed={mapView}
+              onClick={() => {
+                const next = new URLSearchParams(params);
+                if (mapView) next.delete("view");
+                else next.set("view", "map");
+                setParams(next, { replace: true });
+              }}
+            >
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.7"
+                aria-hidden="true"
+              >
+                <path
+                  d={
+                    mapView
+                      ? "M3 6h18M3 12h18M3 18h18"
+                      : "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"
+                  }
+                />
+              </svg>
+              {mapView ? t("Λίστα", "List") : t("Χάρτης", "Map")}
+            </button>
+          )}
           <label className="lpl-sort">
             <span>{t("Ταξινόμηση", "Sort by")}</span>
             <select
@@ -352,9 +479,7 @@ function Catalog({ lang, transaction, search, onChange }) {
                 onChange({ ...active, sort: event.target.value })
               }
             >
-              <option value="">
-                {t("Νεότερα πρώτα", "Newest first")}
-              </option>
+              <option value="">{t("Νεότερα πρώτα", "Newest first")}</option>
               <option value="price-asc">
                 {t("Τιμή: χαμηλή → υψηλή", "Price: low to high")}
               </option>
@@ -400,9 +525,17 @@ function Catalog({ lang, transaction, search, onChange }) {
             </button>
           </div>
         )}
+        {mapView && results.length > 0 && (
+          <ResultsMap results={results} lang={lang} />
+        )}
         <div className="lpl-grid">
           {results.map((property) => (
-            <PropertyCard key={property.id} property={property} lang={lang} />
+            <PropertyCard
+              key={property.id}
+              property={property}
+              lang={lang}
+              phone={phone}
+            />
           ))}
         </div>
         {!results.length && (

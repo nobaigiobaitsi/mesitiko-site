@@ -2,13 +2,16 @@ import { useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { routes } from "../data/routes.js";
 import { asset } from "../lib/assets.js";
+import { rememberResults } from "../lib/phone.js";
+import { SaveProperty } from "./PhoneFavorites.jsx";
 import { formatPrice, propertyFacts, propertyStatus } from "../lib/listings.js";
 
-export function PropertyCard({ property, lang }) {
+export function PropertyCard({ property, lang, phone = false }) {
   const el = lang === "el";
   const location = useLocation();
   const returnState = {
     listingReturn: `${location.pathname}${location.search}`,
+    ...(phone && { resultsKey: location.key }),
   };
   const localized = property.locales[lang];
   const photos = [
@@ -17,6 +20,7 @@ export function PropertyCard({ property, lang }) {
   ];
   const [photoIndex, setPhotoIndex] = useState(0);
   const touchStart = useRef(null);
+  const swiped = useRef(false);
   const index = photoIndex % photos.length;
   const move = (direction) =>
     setPhotoIndex((old) => (old + direction + photos.length) % photos.length);
@@ -27,7 +31,10 @@ export function PropertyCard({ property, lang }) {
     ).includes(fact.key),
   );
   return (
-    <article className="lpl-card">
+    <article className="lpl-card" id={phone ? "lp-result-" + property.id : undefined}
+      onClickCapture={phone ? event => {
+        if (event.target.closest("a")) rememberResults(location.key);
+      } : undefined}>
       <div
         className="lpl-photo lpl-card-gallery"
         role="group"
@@ -39,14 +46,17 @@ export function PropertyCard({ property, lang }) {
           }
         }}
         onTouchStart={(event) => {
+          swiped.current = event.touches.length !== 1;
           touchStart.current =
-            event.touches.length === 1 ? event.touches[0].clientX : null;
+            event.touches.length === 1 ? event.touches[0] : null;
         }}
         onTouchEnd={(event) => {
           if (touchStart.current === null) return;
-          const distance = event.changedTouches[0].clientX - touchStart.current;
+          const distance = event.changedTouches[0].clientX - touchStart.current.clientX;
+          const vertical = event.changedTouches[0].clientY - touchStart.current.clientY;
           touchStart.current = null;
-          if (Math.abs(distance) > 45) move(distance < 0 ? 1 : -1);
+          swiped.current = Math.max(Math.abs(distance), Math.abs(vertical)) > 12;
+          if (Math.abs(distance) > 45 && (!phone || Math.abs(distance) > Math.abs(vertical))) move(distance < 0 ? 1 : -1);
         }}
         onTouchCancel={() => {
           touchStart.current = null;
@@ -58,6 +68,16 @@ export function PropertyCard({ property, lang }) {
           loading="lazy"
           decoding="async"
         />
+        {phone && (
+          <>
+            <Link className="lp-photo-link" to={localized.path} state={returnState}
+              aria-label={localized.cardTitle} onClick={event => {
+                if (swiped.current && event.detail) event.preventDefault();
+                swiped.current = false;
+              }} />
+            <SaveProperty property={property} lang={lang} />
+          </>
+        )}
         {photos.length > 1 && (
           <>
             <button

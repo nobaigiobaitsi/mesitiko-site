@@ -10,6 +10,7 @@ import "./styles/pages.css";
 import "./styles/forms.css";
 import "./styles/listings.css";
 import "./styles/property.css";
+import "./styles/phone.css";
 
 const base = import.meta.env.BASE_URL;
 // Old bookmarked #/ routes continue to work after the move to clean URLs.

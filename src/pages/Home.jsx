@@ -7,6 +7,8 @@ import { asset } from "../lib/assets.js";
 import { useLoftLight } from "../lib/loftLight.js";
 import { identifyRoute, normalizePath } from "../lib/routing.js";
 import "../styles/home-loft.css";
+import { usePhone } from "../lib/phone.js";
+import { PhoneLoft } from "../components/PhoneLoft.jsx";
 
 // Coordinates belong to the uncropped loft photo, in both languages.
 const spots = {
@@ -303,9 +305,10 @@ function Loft({ lang, t }) {
 
 export function Home({ lang }) {
   const t = content[lang].home;
+  const phone = usePhone();
   return (
     <>
-      <Loft lang={lang} t={t} />
+      {phone ? <PhoneLoft lang={lang} t={t} /> : <Loft lang={lang} t={t} />}
       <section className="leaf-home-about" aria-labelledby="home-about-heading">
         <div className="leaf-home-about-inner">
           <header className="leaf-home-about-heading">

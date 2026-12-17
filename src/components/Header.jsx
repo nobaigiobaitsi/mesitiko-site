@@ -4,6 +4,8 @@ import { menu } from "../data/site.js";
 import { routes } from "../data/routes.js";
 import { asset } from "../lib/assets.js";
 import { useLoftLight } from "../lib/loftLight.js";
+import { usePhone } from "../lib/phone.js";
+import { PhoneFavorites } from "./PhoneFavorites.jsx";
 
 function HeaderBackdrop() {
   const light = useLoftLight();
@@ -35,6 +37,8 @@ function HeaderBackdrop() {
 
 export function Header({ lang, pageKey, activePage = pageKey }) {
   const paired = routes[pageKey] || routes.home;
+  const phone = usePhone();
+  const other = lang === "el" ? "en" : "el";
   const [open, setOpen] = useState(false);
   const navigationId = useId();
   const toggle = useRef(null);
@@ -114,6 +118,13 @@ export function Header({ lang, pageKey, activePage = pageKey }) {
               PROPERTIES &amp; PARTNERS
             </span>
           </MenuLink>
+          {phone && (
+            <>
+              <MenuLink className="lp-language" to={paired[other]} lang={other} hrefLang={other}
+                aria-label={el ? "English" : "Ελληνικά"}>{el ? "EN" : "ΕΛ"}</MenuLink>
+              <PhoneFavorites lang={lang} onOpen={() => setOpen(false)} />
+            </>
+          )}
           <button
             ref={toggle}
             type="button"
