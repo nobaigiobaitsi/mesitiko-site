@@ -1,6 +1,9 @@
 /* Same breakpoints as lib/phone.js. The landscape exception requires touch. */
 @media (max-width: 650px),
   (pointer: coarse) and (max-width: 960px) and (max-height: 500px) {
+  .leaf-app-shell {
+    --lp-bar: calc(64px + env(safe-area-inset-bottom));
+  }
   .leaf-header:has(.lp-language) .leaf-topbar {
     display: none;
   }
@@ -52,7 +55,8 @@
     text-decoration: none;
     border-radius: 50%;
   }
-  .leaf-header .lp-saved span {
+  .leaf-header .lp-saved span,
+  .lp-dock .lp-saved span {
     position: absolute;
     top: 1px;
     right: 0;
@@ -82,15 +86,15 @@
     flex-direction: column;
     justify-content: flex-end;
     min-height: 640px;
-    min-height: clamp(550px, 100svh, 900px);
-    padding: 170px 5.3% calc(22px + env(safe-area-inset-bottom));
+    min-height: clamp(540px, 100svh, 900px);
+    padding: 130px 5.3% calc(13px + var(--lp-bar));
     color: #fffaf0;
     background: #0d2b22;
     overflow: hidden;
   }
   .lp-scene {
     position: absolute;
-    inset: 0 0 calc(140px + env(safe-area-inset-bottom));
+    inset: 0 0 calc(126px + var(--lp-bar));
     z-index: -1;
     overflow: hidden;
     touch-action: pan-y pinch-zoom;
@@ -99,7 +103,7 @@
     container-type: size;
   }
   .lp-scene .leaf-loft-photo {
-    width: max(108%, 179.18cqh);
+    width: max(112%, 179.18cqh);
     overflow: hidden;
     height: auto;
     aspect-ratio: 1600/893;
@@ -109,7 +113,9 @@
     transition: none;
     pointer-events: none;
   }
-  .lp-scene .leaf-loft-photo img {
+  .lp-scene .leaf-loft-photo img,
+  .lp-stairs,
+  .lp-furniture {
     object-fit: cover;
     filter: brightness(1.115) contrast(0.94) saturate(1.035);
   }
@@ -127,6 +133,35 @@
     opacity: var(--lp-glass);
     transform: translate3d(calc(var(--lp-x) - 50%), calc(var(--lp-h) - 50%), 0);
     mix-blend-mode: screen;
+  }
+  /* Catch the sun on the roof glass, then cast a soft mullion shadow below. */
+  .lp-skylight::before {
+    content: "";
+    position: absolute;
+    inset: 12% 41% 41%;
+    background: linear-gradient(
+      104deg,
+      transparent 37%,
+      #fff8df28 48%,
+      transparent 51%,
+      #fff9ea19 55%,
+      transparent 67%
+    );
+    mask-image: radial-gradient(ellipse, black, transparent 69%);
+  }
+  .lp-cast {
+    position: absolute;
+    inset: 63% 34% 10% 27%;
+    background: repeating-linear-gradient(
+      90deg,
+      transparent 0 11%,
+      #422f2421 12.2%,
+      transparent 14%
+    );
+    mask-image: radial-gradient(ellipse, black 5%, transparent 70%);
+    transform-origin: 50% 0;
+    transform: skewX(calc(38deg - 76deg * var(--lp-path)));
+    opacity: var(--lp-glass);
   }
   .lp-scene .leaf-loft-sun::before {
     background:
@@ -190,7 +225,29 @@
       --lp-bloom: 0.19s;
       --lp-ease: ease-out;
     }
-    .lp-skylight {
+    /* Two small, feathered crops of the same 1600 × 893 image. Align the
+       background at rest, then give nearby objects less scroll travel. */
+    .lp-stairs,
+    .lp-furniture {
+      position: absolute;
+      background-image: var(--lp-photo);
+      background-repeat: no-repeat;
+      mask-image: radial-gradient(ellipse 51% 52%, black 57%, transparent 99%);
+    }
+    .lp-stairs {
+      inset: 22% 60% 16% 20%;
+      background-size: 500% 161.29%;
+      background-position: 25% 57.895%;
+      transform: translateY(calc(-0.15 * var(--lp-y, 0px)));
+    }
+    .lp-furniture {
+      inset: 62% 20% 2% 40%;
+      background-size: 250% 277.778%;
+      background-position: 66.667% 96.875%;
+      transform: translateY(calc(-0.28 * var(--lp-y, 0px)));
+    }
+    .lp-skylight,
+    .lp-cast {
       transition:
         opacity var(--lp-fade) var(--lp-ease),
         transform var(--lp-fade) var(--lp-ease);
@@ -215,8 +272,8 @@
       #08241c90 8%,
       #08241c14 21%,
       transparent 36%,
-      transparent 56%,
-      #0a211b78 70%,
+      transparent 52%,
+      #0a211b89 70%,
       #0d2b22 99%
     );
   }
@@ -234,6 +291,18 @@
   .lp-tagline em {
     display: block;
     color: #efd49d;
+  }
+  @media (max-height: 680px) and (orientation: portrait) {
+    .lp-scene::after {
+      background: linear-gradient(#061e18df, transparent 32%, #0a211b9c 59%, #0d2b22 99%);
+    }
+    .lp-tagline {
+      font-size: clamp(35px, 11vw, 46px);
+      margin-bottom: 4px;
+    }
+    .lp-loft .lp-light {
+      margin-bottom: 5px;
+    }
   }
   .lp-light {
     margin-bottom: 13px;
@@ -602,8 +671,7 @@
     padding: 16px 3px 14px;
     font-size: clamp(14px, 4vw, 16px);
   }
-  .lp-filter,
-  .lp-map-toggle {
+  .lp-filter {
     display: flex;
     justify-content: center;
     align-items: center;
@@ -617,8 +685,7 @@
     font-weight: 550;
     font-size: 14px;
   }
-  .lp-filter:active,
-  .lp-map-toggle:active {
+  .lp-filter:active {
     background: #dce7dc;
   }
   .lpl-results {
@@ -638,12 +705,6 @@
     font-size: 14px;
     margin: 0;
     font-weight: 600;
-  }
-  .lp-map-toggle {
-    padding: 0 6px;
-    border: none;
-    font-weight: 500;
-    font-size: 13px;
   }
   .lpl-sort {
     position: relative;
@@ -825,13 +886,165 @@
   .lpd-breadcrumb {
     display: none;
   }
+  /* The current photo remains underneath the next until it has decoded. */
+  @media (prefers-reduced-motion: no-preference) {
+    .lpd-slide-img.outgoing,
+    .lpd-slide-img.outgoing + .active {
+      mix-blend-mode: normal;
+    }
+    .lpd-slide-img.outgoing {
+      animation: lp-recede 260ms var(--ease) both;
+    }
+    .lpd-slide-img.outgoing + .active {
+      animation: lp-settle 290ms var(--ease) both;
+    }
+    @keyframes lp-recede {
+      to {
+        transform: translateX(calc(-1% * var(--slide-dir))) scale(0.987);
+        opacity: 0.8;
+      }
+    }
+    @keyframes lp-settle {
+      from {
+        opacity: 0;
+        transform: perspective(1100px) translateX(calc(1.3% * var(--slide-dir)))
+          scale(1.036) rotateY(calc(-1.2deg * var(--slide-dir)));
+      }
+      80% {
+        opacity: 1;
+      }
+      to {
+        transform: none;
+      }
+    }
+  }
   .lpd-back {
     min-width: 0;
   }
+  .lp-tour {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    background: transparent;
+    color: #163d31;
+    font-weight: 550;
+    border: 1px solid #bdcfc2;
+    border-radius: 24px;
+    font-size: 15px;
+    margin: 12px auto;
+    min-height: 46px;
+    width: 100%;
+    text-decoration: none;
+  }
+  .lp-tour-frame {
+    display: block;
+    width: 100%;
+    height: min(65dvh, 94dvh - 146px);
+    border: none;
+    border-radius: 16px;
+    background: #0d2b22;
+  }
+  .lp-sheet a.lp-tour {
+    margin-bottom: calc(12px + env(safe-area-inset-bottom));
+  }
+  .lp-dock,
   .lp-contact {
     position: fixed;
     inset: auto 0 0;
     z-index: 18;
+  }
+  .lp-dock {
+    display: grid;
+    grid-template-columns: 1fr 0.85fr 1.06fr 1.09fr;
+    height: var(--lp-bar);
+    padding: 4px max(5px, env(safe-area-inset-right))
+      calc(5px + env(safe-area-inset-bottom))
+      max(5px, env(safe-area-inset-left));
+    background: #0d2b22;
+    border-top: 1px solid #d5e4ce42;
+    color: #ebf1e7;
+  }
+  .lp-dock > :is(a, button) {
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    color: inherit;
+    padding: 0;
+    border: 0;
+    border-radius: 14px;
+    font-weight: 500;
+    font-size: clamp(11px, 3.1vw, 13px);
+    line-height: 1.2;
+    text-decoration: none;
+  }
+  .lp-dock svg {
+    width: 21px;
+    height: 21px;
+  }
+  .lp-dock > :is(a, button):active,
+  .lp-dock > [aria-current] {
+    background: #234539;
+    color: #fae3b2;
+  }
+  .lp-dock .lp-saved span {
+    top: 0;
+    right: auto;
+    left: calc(50% + 6px);
+    padding-inline: 3px;
+  }
+  .leaf-app-shell:has(.lp-dock) {
+    padding-bottom: var(--lp-bar);
+  }
+  html:has(.lp-dock) {
+    scroll-padding-bottom: calc(74px + env(safe-area-inset-bottom));
+  }
+  /* The wordmark is already in the mobile header. Keep the phone visible
+     immediately when arriving from the dock, including on short screens. */
+  .leaf-contact .leaf-page-title {
+    margin-bottom: 8px;
+  }
+  .leaf-contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .leaf-contact-info {
+    padding: 0;
+  }
+  .leaf-contact-info > :is(img, h2) {
+    display: none;
+  }
+  .leaf-contact-info p {
+    margin: 0 0 12px;
+  }
+  .leaf-contact-info > a {
+    display: grid;
+    place-items: center;
+    min-height: 46px;
+    margin: 0 auto 8px;
+  }
+  .leaf-contact-info > a[href^="tel:"] {
+    color: #fffaf0;
+    background: #163d31;
+    width: min(100%, 300px);
+    border-radius: 30px;
+    text-decoration: none;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+  }
+  .leaf-contact-socials {
+    margin: 0;
+    padding: 8px 0;
+  }
+  .leaf-contact-socials a {
+    width: 46px;
+    height: 46px;
+  }
+  .lp-contact {
     display: flex;
     gap: 7px;
     padding: 10px 3.6% calc(10px + env(safe-area-inset-bottom));
@@ -879,12 +1092,12 @@
     scroll-margin-top: 12px;
   }
   .leaf-app-shell:has(
-      input:focus,
+      input:focus:not([type="range"], [type="checkbox"], [type="radio"]),
       textarea:focus,
-      dialog[open],
       .leaf-header-nav.is-open
     )
-    .lp-contact {
+    :is(.lp-contact, .lp-dock),
+  .leaf-app-shell:has(dialog[open]) .lp-contact {
     display: none;
   }
 
@@ -899,10 +1112,6 @@
     .lp-filter {
       padding-inline: 9px;
       font-size: 13px;
-    }
-    .lp-map-toggle {
-      font-size: 12px;
-      gap: 3px;
     }
     .lpl-results-bar h2,
     .lpl-sort select {
@@ -919,9 +1128,22 @@
     }
   }
   @media (max-height: 500px) and (orientation: landscape) {
+    .leaf-app-shell {
+      --lp-bar: calc(52px + env(safe-area-inset-bottom));
+    }
+    .lp-dock {
+      padding-block: 3px calc(4px + env(safe-area-inset-bottom));
+    }
+    .lp-dock > :is(a, button) {
+      flex-direction: row;
+      gap: 6px;
+    }
+    .lp-dock .lp-saved span {
+      position: static;
+    }
     .lp-loft {
       min-height: 100svh;
-      padding-block: 90px 12px;
+      padding-block: 70px calc(8px + var(--lp-bar));
     }
     .lp-tagline {
       font-size: 34px;
@@ -938,7 +1160,9 @@
       bottom: 0;
     }
     .lp-scene::after {
-      background: linear-gradient(#061e18cf, transparent 25%, #0d2b22 83%);
+      background:
+        linear-gradient(90deg, #061e1866, transparent 52%),
+        linear-gradient(#061e18cf, transparent 25%, #0d2b22 83%);
     }
     .lp-sheet-head {
       position: relative;

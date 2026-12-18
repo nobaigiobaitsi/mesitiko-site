@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from "react";
+import { routes } from "../data/routes.js";
 
 // Keep this in sync with phone.css. A short landscape window on a computer
 // must continue to use the desktop layout.
@@ -14,6 +15,27 @@ function subscribe(notify) {
 }
 export function usePhone() {
   return useSyncExternalStore(subscribe, isPhone, () => false);
+}
+
+export function listingViews(pageKey, lang, search) {
+  const catalog = pageKey === "rent" || pageKey === "buy";
+  const path = routes[catalog ? pageKey : "buy"][lang];
+  const params = new URLSearchParams(catalog ? search : "");
+  const map = params.get("view") === "map";
+  params.delete("view");
+  const list = path + (params.size ? "?" + params : "");
+  params.set("view", "map");
+  return {
+    list,
+    map: path + "?" + params,
+    active: catalog
+      ? map
+        ? "map"
+        : "list"
+      : pageKey === "contact"
+        ? "contact"
+        : null,
+  };
 }
 
 // Preserve only positions from this tab and only for the exact results entry.

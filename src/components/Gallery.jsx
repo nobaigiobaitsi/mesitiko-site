@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { asset } from "../lib/assets.js";
+import { isPhone } from "../lib/phone.js";
 
 const reduceMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -155,7 +156,7 @@ function movePhoto(trigger, stage, closing) {
       },
     ],
     {
-      duration: closing ? 270 : 460,
+      duration: isPhone() ? (closing ? 170 : 260) : closing ? 270 : 460,
       direction: closing ? "reverse" : "normal",
       easing: closing
         ? "cubic-bezier(.5,0,.4,1)"
@@ -387,7 +388,7 @@ export function Gallery({ photos, lang, title }) {
         decoding="async"
         onError={() => setFrame({ current, failed: true })}
         onAnimationEnd={(event) => {
-          if (event.animationName === "lpd-settle")
+          if (event.animationName === "lpd-settle" || event.animationName === "lp-settle")
             setFrame((old) => (old.current === current ? { current } : old));
         }}
       />

@@ -21,9 +21,24 @@ export function PropertyCard({ property, lang, phone = false }) {
   const [photoIndex, setPhotoIndex] = useState(0);
   const touchStart = useRef(null);
   const swiped = useRef(false);
+  const pendingDirection = useRef(0);
   const index = photoIndex % photos.length;
-  const move = (direction) =>
+  function move(direction) {
+    if (phone && photos.length > 1) pendingDirection.current = direction;
     setPhotoIndex((old) => (old + direction + photos.length) % photos.length);
+  }
+  function settle(event) {
+    const direction = pendingDirection.current;
+    pendingDirection.current = 0;
+    if (!direction || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    event.currentTarget.animate?.(
+      [
+        { transform: `translateX(${direction * 1.1}%) scale(1.026)` },
+        { transform: "none" },
+      ],
+      { duration: 240, easing: "cubic-bezier(.22,.7,.25,1)" },
+    );
+  }
   const facts = propertyFacts(property, lang).filter((fact) =>
     (property.type === "oikopedo"
       ? ["sqm", "frontage", "seaDistance"]
@@ -67,6 +82,7 @@ export function PropertyCard({ property, lang, phone = false }) {
           alt={photos[index].alt[lang] || localized.cardTitle}
           loading="lazy"
           decoding="async"
+          onLoad={phone ? settle : undefined}
         />
         {phone && (
           <>

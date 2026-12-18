@@ -38,7 +38,7 @@ export function SaveProperty({ property, lang }) {
   );
 }
 
-export function PhoneFavorites({ lang, onOpen }) {
+export function PhoneFavorites({ lang, onOpen, showLabel = false }) {
   const [open, setOpen] = useState(false);
   const saved = useFavorites();
   const el = lang === "el";
@@ -52,11 +52,12 @@ export function PhoneFavorites({ lang, onOpen }) {
         aria-label={`${title} (${saved.size})`}
         aria-haspopup="dialog"
         onClick={() => {
-          onOpen();
+          onOpen?.();
           setOpen(true);
         }}
       >
         <Heart />
+        {showLabel && title}
         {saved.size > 0 && <span>{saved.size}</span>}
       </button>
       {open && (

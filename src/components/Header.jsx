@@ -122,7 +122,9 @@ export function Header({ lang, pageKey, activePage = pageKey }) {
             <>
               <MenuLink className="lp-language" to={paired[other]} lang={other} hrefLang={other}
                 aria-label={el ? "English" : "Ελληνικά"}>{el ? "EN" : "ΕΛ"}</MenuLink>
-              <PhoneFavorites lang={lang} onOpen={() => setOpen(false)} />
+              {pageKey.startsWith("property-") && (
+                <PhoneFavorites lang={lang} onOpen={() => setOpen(false)} />
+              )}
             </>
           )}
           <button

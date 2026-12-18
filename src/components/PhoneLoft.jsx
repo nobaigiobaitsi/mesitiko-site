@@ -42,6 +42,8 @@ const min = 5 * 60,
 const limit = (n) => Math.min(max, Math.max(min, n));
 const pad = (n) => String(n).padStart(2, "0");
 const storage = "leaf.phone.sunlight";
+const photo = asset("assets/hero_image.webp");
+const surface = { "--lp-photo": `url("${photo}")` };
 
 function initialTime() {
   try {
@@ -91,11 +93,15 @@ export function PhoneLoft({ lang, t }) {
       frame = null;
       const offset = reduced.matches
         ? 0
-        : Math.min(Math.max(window.scrollY, 0) / 9, 40);
+        : Math.min(Math.max(window.scrollY, 0) / 14, 26);
       room.style.setProperty("--lp-y", offset + "px");
     }
     function scroll() {
-      if (!frame && window.scrollY < window.innerHeight * 1.5)
+      if (
+        !reduced.matches &&
+        !frame &&
+        window.scrollY < window.innerHeight * 1.5
+      )
         frame = requestAnimationFrame(move);
     }
     move();
@@ -147,17 +153,20 @@ export function PhoneLoft({ lang, t }) {
           drag.current = null;
         }}
       >
-        <div className="leaf-loft-photo">
+        <div className="leaf-loft-photo" style={surface}>
           <img
-            src={asset("assets/hero_image.webp")}
+            src={photo}
             alt=""
             width="1600"
             height="893"
             draggable="false"
             fetchPriority="high"
           />
+          <div className="lp-stairs" />
+          <div className="lp-furniture" />
           <div className="leaf-loft-dusk" />
           <div className="lp-skylight" />
+          <div className="lp-cast" />
           <div className="leaf-loft-sun" />
           <div className="leaf-loft-lights" />
         </div>

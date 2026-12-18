@@ -14,6 +14,7 @@ import {
 import { propertySection, normalizePath } from "../lib/routing.js";
 import { usePhone } from "../lib/phone.js";
 import { PhoneContact } from "../components/PhoneContact.jsx";
+import { PhoneTour } from "../components/PhoneTour.jsx";
 import { SaveProperty } from "../components/PhoneFavorites.jsx";
 
 export function Property({ property, lang }) {
@@ -56,6 +57,7 @@ export function Property({ property, lang }) {
         <div className="lpd-left-col">
           <div className="lpd-photo-col">
             <Gallery photos={photos} lang={lang} title={data.title} />
+            {phone && <PhoneTour key={property.id} property={property} lang={lang} />}
           </div>
           <div className="lpd-side-col lpd-side-col--under-photos">
             <div className="lpd-agent-card">

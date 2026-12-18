@@ -15,7 +15,8 @@ import { Property } from "./pages/Property.jsx";
 import { routes } from "./data/routes.js";
 import { identifyRoute, normalizePath } from "./lib/routing.js";
 import { getSeo } from "./lib/seo.js";
-import { isPhone, resultsPosition } from "./lib/phone.js";
+import { isPhone, resultsPosition, usePhone } from "./lib/phone.js";
+import { PhoneDock } from "./components/PhoneDock.jsx";
 
 const pages = {
   home: Home,
@@ -32,6 +33,7 @@ const seoConfig = {
 };
 
 export function App() {
+  const phone = usePhone();
   const location = useLocation();
   const navigate = useNavigate();
   const route = identifyRoute(location.pathname);
@@ -81,6 +83,9 @@ export function App() {
           </div>
         </main>
         <Footer key={lang} lang={lang} />
+        {phone && !property && (
+          <PhoneDock key={`dock-${location.pathname}`} lang={lang} pageKey={pageKey} />
+        )}
       </div>
     </>
   );

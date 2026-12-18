@@ -64,7 +64,7 @@ export function Listings({ lang, transaction = "buy" }) {
 function Catalog({ lang, transaction, search, onChange }) {
   const phone = usePhone();
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [params, setParams] = useSearchParams();
+  const [params] = useSearchParams();
   const mapView = phone && params.get("view") === "map";
   const el = lang === "el";
   const t = (gr, en) => (el ? gr : en);
@@ -352,13 +352,13 @@ function Catalog({ lang, transaction, search, onChange }) {
           aria-label={t("Τύπος συναλλαγής", "Transaction type")}
         >
           <Link
-            to={routes.buy[lang]}
+            to={routes.buy[lang] + (mapView ? "?view=map" : "")}
             aria-current={transaction === "buy" ? "page" : undefined}
           >
             {t("Αγορά", "Buy")}
           </Link>
           <Link
-            to={routes.rent[lang]}
+            to={routes.rent[lang] + (mapView ? "?view=map" : "")}
             aria-current={transaction === "rent" ? "page" : undefined}
           >
             {t("Ενοικίαση", "Rent")}
@@ -439,38 +439,6 @@ function Catalog({ lang, transaction, search, onChange }) {
                   )}
             </p>
           </div>
-          {phone && results.length > 0 && (
-            <button
-              className="lp-map-toggle"
-              type="button"
-              aria-pressed={mapView}
-              onClick={() => {
-                const next = new URLSearchParams(params);
-                if (mapView) next.delete("view");
-                else next.set("view", "map");
-                setParams(next, { replace: true });
-              }}
-            >
-              <svg
-                width="17"
-                height="17"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.7"
-                aria-hidden="true"
-              >
-                <path
-                  d={
-                    mapView
-                      ? "M3 6h18M3 12h18M3 18h18"
-                      : "M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15m6-12v15"
-                  }
-                />
-              </svg>
-              {mapView ? t("Λίστα", "List") : t("Χάρτης", "Map")}
-            </button>
-          )}
           <label className="lpl-sort">
             <span>{t("Ταξινόμηση", "Sort by")}</span>
             <select

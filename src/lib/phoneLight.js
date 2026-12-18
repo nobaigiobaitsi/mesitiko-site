@@ -36,6 +36,7 @@ export function phoneLight(instant) {
       "--loft-dawn": (0.88 * dawn).toFixed(4),
       "--loft-gold": (0.82 * gold).toFixed(4),
       "--lp-glass": (daylight * (0.68 + 0.32 * height)).toFixed(4),
+      "--lp-path": path.toFixed(4),
       "--lp-x": (37 + 19 * path).toFixed(3) + "%",
       "--lp-h": (48 - 26 * height).toFixed(3) + "%",
     },
